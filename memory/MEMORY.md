@@ -1,0 +1,5 @@
+- [기억 · 문서 보관 위치](jun-storage-location.md) — 레시피 관련 기억은 JUN/memory, 문서는 JUN/docs. 호스트의 .claude 에는 쓰지 않는다
+- [레시피 실행 원칙](recipe-execution-principles.md) — 오더마다 레시피 문서를 읽고, 문서에 없는 판단은 묻고, 답은 문서에 반영한다
+- [JUN 저장소 커밋 범위](jun-repo-commit-scope.md) — JUN 과 JUN 관련 작업에 필요해서 만든 데이터만 커밋한다
+- [레시피 · 오더 용어](recipe-order-terms.md) — 지시서 → 레시피, 한 번의 요청 → 오더 (2026-12-15 결정)
+- [실행 수단 판정의 근거](recipe-source-check-limits.md) — 엔진 소스만 보고 "툴이 없다" 고 단정하지 않는다. 에디터에 붙어 확인한 것만 판정으로 적는다

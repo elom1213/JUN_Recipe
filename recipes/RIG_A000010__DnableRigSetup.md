@@ -1,0 +1,314 @@
+# RIG_A000010 — 디네이블 리깅 셋업
+
+| 항목 | 값 |
+|------|-----|
+| ID | `RIG_A000010` |
+| 별칭 | 디네이블 리깅 셋업 · 리깅 셋업 디네이블 · 디네이블 리깅 세팅 |
+| 상태 | 초안 — 2026-12-15 등록, 아직 실행한 적 없음. **실행 수단은 읽기까지 확인했고 쓰기 시험이 남았다 (8장)** |
+| 호스트 | `C:\MANUSetup` (`/Game/` = `MANUProject/Content/`) |
+| 기준 결과물 | `/Game/MANU/Character/CHN/Set010/Rig/V001` (사용자가 손으로 만든 정답 예시) |
+| 확인 필요 항목 | `../docs/RIG_A000010_Review.md` — 본문의 **[Q번호]** 가 그 문서의 항목을 가리킨다 |
+
+본문의 표기: **(지정)** 사용자가 정한 규칙 · **(관찰)** 기준 결과물 에셋에서 확인한 사실 · **(가정)** 아직 확인받지 않은 기본값.
+**(가정)** 항목은 실행 계획을 보여 줄 때 함께 밝힌다.
+
+---
+
+## 1. 무엇을 하는가
+
+의상 세트 하나의 리그 폴더에는 처음에 스켈레톤 · 스켈레탈 메시 · 메시별 피직스 에셋만 있다
+(예: `/Game/MANU/Character/SIN/Set011/Rig/V001`). 이 레시피는 그 폴더의 **스켈레탈 메시마다 애님 블루프린트를
+하나씩 만들고**, 오더의 세팅에 따라 아래 순서로 노드를 직렬 연결한다.
+
+```
+Copy Pose From Mesh ─▶ [트위스트] ─▶ [RBF] ─▶ [컨트롤릭 × n] ─▶ [카와이] ─▶ [피직스 × n] ─▶ Output Pose
+      (항상)           Control Rig   레이어 RBF   Control Rig     레이어 KWI    RigidBody        (항상)
+```
+
+대괄호 구간은 그 세팅의 대상인 메시에만 들어간다. 대상이 아닌 구간은 건너뛰고 앞뒤를 바로 잇는다. 순서는 바뀌지 않는다.
+
+## 2. 오더의 인자
+
+| 인자 | 필수 | 형식 · 예 | 비고 |
+|------|------|-----------|------|
+| 아바타 | 필수 | `CHN` | `/Game/MANU/Character/` 바로 아래 폴더 이름 |
+| 세트 번호 | 필수 | `010번` → `Set010` | 항상 세 자리로 0 을 채운다 (지정) |
+| 리그 버전 | 선택 | `v001` | 생략하면 세트의 `Rig/` 아래 가장 높은 버전 (가정) **[Q5]** |
+| 트위스트 세팅 | 선택 | 파츠 목록 | 생략 = 대상 없음 |
+| RBF 세팅 | 선택 | 파츠 목록 | 생략 = 대상 없음 |
+| 컨트롤릭 세팅 | 선택 | 파츠 목록 + 파츠별 개수 | 개수 기본 1 (지정) |
+| 카와이 세팅 | 선택 | 파츠 목록 | 생략 = 대상 없음 |
+| 피직스에셋 세팅 | 선택 | 파츠 목록 + 파츠별 개수 | 개수 기본 1 (지정) |
+
+### 2.1 파츠 목록 읽는 법
+
+- `모든 스켈레탈 메시` · `전부` · `모두` → 대상 폴더 **바로 아래**의 `SK_*` 전부. 하위 폴더(`JP__Test`, `Utility` 등)의 메시는 제외한다 (가정)
+- 한국어 파츠 이름 → 에셋 이름의 파츠 토큰 (지정)
+
+  | 한국어 | 토큰 |
+  |--------|------|
+  | 상의 | `Top` |
+  | 하의 · 바지 | `Pants` |
+  | 신발 | `Shoes` |
+  | 액세서리 | `Accessory` |
+
+  표에 없는 파츠 이름이 나오면 추측하지 않고 묻는다. 답을 받으면 이 표에 추가한다
+- **개수**: 파츠 이름 뒤에 `N개` 를 붙인다 — `신발 3개, 상의 5개`. 개수가 없으면 1개다 (지정).
+  개수는 컨트롤릭 · 피직스에셋 세팅에서만 뜻이 있다. 2개 이상일 때의 에셋 이름 규칙은 3장 **[Q3]**
+- 오더에 적힌 파츠의 `SK_` 가 폴더에 없으면 **쓰기 전에** 멈추고 알린다
+
+### 2.2 대화 오더
+
+```
+CHN 세트 010번 디네이블 리깅 셋업해줘.
+트위스트 세팅 - 모든 스켈레탈 메시
+RBF 세팅 - 상의
+컨트롤릭 세팅 - 신발, 상의
+카와이 세팅 - 신발
+피직스에셋 세팅 - 상의
+```
+
+### 2.3 엑셀 오더
+
+파일: `{대상 폴더}/JP__Order/RIG_A000010_Order.xlsx`
+(예: `C:\MANUSetup\MANUProject\Content\MANU\Character\CHN\Set010\Rig\V001\JP__Order\`)
+
+빈 양식: `JUN/templates/RIG_A000010_Order.xlsx` — 이 파일을 `{대상 폴더}/JP__Order/` 에 **같은 이름으로 복사**해서 C열을 채운다.
+템플릿 자체에는 값을 적지 않는다.
+
+첫 시트의 B열 = 이름, C열 = 값. 표 두 개가 위아래로 놓인다. E열은 작성 예와 안내이고 **읽지 않는다.**
+
+| B열 | C열 |
+|-----|-----|
+| **항목** | **값** |
+| 레시피 | RIG_A000010 |
+| 아바타 | CHN |
+| 세트 | Set010 |
+| 버전 | v001 |
+| | |
+| **세팅** | **대상** |
+| 트위스트 | 전부 |
+| RBF | 상의 |
+| 컨트롤릭 | 신발, 상의 |
+| 카와이 | 신발 |
+| 피직스 에셋 | 상의 |
+
+- **셀 위치가 아니라 B열의 글자로 판별한다.** 행이 밀리거나 순서가 바뀌어도 같은 오더다
+- B열은 띄어쓰기를 무시하고 읽는다 (`피직스 에셋` = `피직스에셋`). 머리글 행(`항목`, `세팅`)과 빈 행은 건너뛴다
+- `레시피` 값이 이 레시피의 ID 가 아니면 실행하지 않는다
+- `세트` 는 `Set010` · `010` · `10` 을 모두 `Set010` 으로 읽는다. `버전` 은 대소문자를 가리지 않는다
+- 엑셀의 아바타 · 세트 · 버전이 **엑셀이 놓인 폴더 경로와 다르면** 멈추고 알린다 (가정)
+- 세팅 행이 없거나 대상이 비어 있으면 그 세팅은 대상 없음이다
+- 개수는 대상 칸에 그대로 적는다 — `신발 3개, 상의 5개`
+
+> 2026-12-15 에 이 형식으로 정리했다. 그 전의 형식(B2:B5 에 값만, B10 부터 세팅)도 B열 글자로 읽으면 같은 뜻이다.
+
+## 3. 경로와 이름 규칙
+
+`{아바타}`=`CHN`, `{세트}`=`Set010`, `{파츠}`=`Top`, `{버전}`=`v001` 로 예를 든다.
+
+| 대상 | 규칙 | 예 |
+|------|------|-----|
+| 대상 폴더 | `/Game/MANU/Character/{아바타}/{세트}/Rig/{버전 폴더}` | `/Game/MANU/Character/CHN/Set010/Rig/V001` |
+| 대상 메시 | 대상 폴더 바로 아래 `SK_MANU_CH_{아바타}_{세트}_{파츠}_{버전}` | `SK_MANU_CH_CHN_Set010_Top_v001` |
+| 애님 블루프린트 | 메시 이름의 `SK_` 를 `ABP_` 로 바꾼다. 메시와 같은 폴더 (지정) | `ABP_MANU_CH_CHN_Set010_Top_v001` |
+| 새 컨트롤릭 | `CTR_MANU_CH_{아바타}_{세트}_{파츠}_{버전}`, `{대상 폴더}/Utility` (지정) | `Utility/CTR_MANU_CH_CHN_Set010_Top_v001` |
+| 새 피직스 에셋 | `PHY_MANU_CH_{아바타}_{세트}_{파츠}_Tmp_{버전}`, 메시와 같은 폴더 (지정) | `PHY_MANU_CH_CHN_Set010_Top_Tmp_v001` |
+| 아바타 기본 리그 | `/Game/MANU/Character/{아바타}/Basic/Rig/{버전 폴더}` | `/Game/MANU/Character/CHN/Basic/Rig/v006` |
+
+- 피직스 에셋의 `Tmp` 는 임시 이름이다. 사용자가 나중에 용도에 맞게 손으로 바꾼다 (지정 — 기준 결과물의 `..._Top_String_v001` 이 그렇게 바뀐 예)
+- **버전 폴더는 대소문자가 섞여 있다** (관찰: `V005`, `v006`). `V` 또는 `v` + 숫자 세 자리인 폴더만 버전으로 보고 숫자로 비교한다.
+  `V03`, `hairPhyTest_v01` 같은 폴더는 버전이 아니다
+- 에셋 이름 끝의 버전은 **메시 이름에 붙은 표기를 그대로** 쓴다 (관찰: 폴더는 `V001`, 에셋은 `v001`)
+- **2개 이상 만들 때의 이름은 아직 정해지지 않았다** **[Q3]**. 정해질 때까지 2개 이상인 오더는 쓰기 전에 멈추고 묻는다
+
+## 4. 실행 절차
+
+### 4.0 쓰기 전 점검 (읽기 전용)
+
+1. 오더를 해석해 대상 폴더와 대상 메시 목록을 확정한다
+2. 트위스트 컨트롤릭과 RBF 원본 애님 블루프린트를 찾는다 (4.2, 4.3)
+3. 만들 에셋 이름을 전부 계산하고, **같은 이름이 이미 있는지** 확인한다
+4. 아래 중 하나라도 걸리면 **아무것도 쓰지 않고** 알린다
+   - 같은 이름의 에셋이 이미 있다 → **어떤 에셋이 이미 있는지 전부** 알린다 (지정). 덮어쓰지 않는다
+   - 오더에 적힌 파츠의 메시가 없다
+   - 트위스트 컨트롤릭 또는 RBF 원본을 찾지 못했다
+5. 문제가 없으면 **실행 계획 표**(메시별 노드 구성, 새 에셋 이름, 참조할 원본, 가정으로 처리하는 것)를 보여 주고 진행한다
+
+> 이미 있는 에셋만 건너뛰고 나머지를 만드는 동작은 정해지지 않았다. 사용자가 그렇게 하라고 하면 그때 한다 **[Q4]**
+
+### 4.1 애님 블루프린트 — 대상 폴더의 모든 스켈레탈 메시 (지정)
+
+세팅 대상 여부와 관계없이 **대상 폴더의 모든 `SK_`** 에 대해 만든다.
+
+- 대상 스켈레톤 = 그 메시의 스켈레톤 (관찰: Set010 은 세 메시가 `SKEL_MANU_CH_CHN_Set010_v001` 하나를 공유)
+- 프리뷰 메시 = 그 메시 (관찰)
+- AnimGraph 의 첫 노드는 **Copy Pose From Mesh**, **Use Attached Parent = 체크** (지정)
+  (관찰: 기준 결과물의 세 애님 블루프린트 모두 체크되어 있다. 다만 Top 은 Copy Pose 가 연결에서 빠져 있다 **[Q16]**)
+- 세팅이 하나도 없는 메시는 `Copy Pose From Mesh ─▶ Output Pose` 로 끝난다
+
+### 4.2 트위스트 세팅 (지정)
+
+Copy Pose From Mesh 바로 다음에 Control Rig 노드를 놓고, 아바타 기본 리그의 트위스트 컨트롤릭을 지정한다.
+
+- 찾는 곳: `/Game/MANU/Character/{아바타}/Basic/Rig/{버전 폴더}/Utility`
+- 찾는 것: **이름에 `Twist` 가 들어간 컨트롤릭 에셋** (대소문자 무시). 이름 형식은 아바타마다 달라서 정확한 이름으로 찾지 않는다
+  (관찰: `..._Basic_v006_Twist`, `..._Basic_Twist_v006`, `..._Basic_Twist_002`, `..._Basic_Twist`)
+- **가장 높은 버전부터** 찾고, 없으면 한 단계 낮은 버전으로 내려가며 반복한다
+- 끝까지 없으면 **찾지 못했다고 알리고 멈춘다**
+- 한 폴더에 해당하는 에셋이 둘 이상이면 후보를 보여 주고 묻는다 (가정)
+- 현재 CHN 의 답: `/Game/MANU/Character/CHN/Basic/Rig/v006/Utility/CTR_MANU_CH_CHN_Basic_v006_Twist`
+
+### 4.3 RBF 세팅 (지정)
+
+트위스트 다음에 연결한다.
+
+1. 원본: `/Game/MANU/Character/{아바타}/Basic/Rig/{가장 높은 버전}/ABP_MANU_CH_{아바타}_Basic_{버전}` 의 애니메이션 레이어 **`RBF`**
+   - 현재 CHN 의 답: `/Game/MANU/Character/CHN/Basic/Rig/v006/ABP_MANU_CH_CHN_Basic_v006`
+   - 가장 높은 버전에 이 애님 블루프린트나 `RBF` 레이어가 없을 때의 처리는 정해지지 않았다. 멈추고 알린다 **[Q9]**
+2. 그 레이어 안의 **RBF 관련 노드를 전부 복사**한다 (관찰: Pose Driver 노드 6개 — clavicle · upperarm · lowerarm 좌우)
+3. 새 애님 블루프린트에 애니메이션 레이어 **`RBF`** 를 새로 만들고 붙여 넣는다
+4. 레이어의 입력 포즈 ─▶ 붙여 넣은 노드들 ─▶ 레이어의 출력 포즈를 원본과 같은 순서로 잇는다
+5. 메인 AnimGraph 에 `RBF` 레이어 노드(Linked Anim Layer)를 놓고 트위스트 다음에 잇는다
+
+- Pose Driver 가 쓰는 포즈 에셋(`Basic/Rig/{버전}/Utility/RBFData/PA_*_UERBFSolver`)은 **복사하지 않고 원본 경로를 그대로 참조**한다 (관찰)
+- 원본 레이어의 입력 포즈 이름은 `InPose_RBF` 다. 새 레이어도 같은 이름을 쓴다 (관찰: 기준 결과물 Top 의 `RBF` 레이어가 그렇다)
+- 레이어 안의 순서 (관찰 — 원본과 기준 결과물이 같다):
+  입력 포즈 ─▶ `clavicle_l` ─▶ `clavicle_r` ─▶ `lowerarm_l` ─▶ `lowerarm_r` ─▶ `upperarm_l` ─▶ `upperarm_r` ─▶ 출력 포즈
+
+### 4.4 컨트롤릭 세팅 (지정)
+
+RBF 다음에 **빈 Control Rig 노드**를 오더의 개수만큼 직렬로 잇는다. 기본 1개.
+
+1. 그 메시용 컨트롤릭 에셋을 새로 만든다. **콘텐츠 브라우저에서 그 스켈레탈 메시를 우클릭해 컨트롤릭을 만든 것과 같은 결과**여야 한다 (지정)
+   — 메시의 본 계층이 들어 있고, 그래프에는 노드가 하나도 없다
+2. 이름을 3장 규칙으로 바꾸고 `{대상 폴더}/Utility` 로 옮긴다. `Utility` 폴더가 없으면 만든다
+3. 새 Control Rig 노드에 그 에셋을 지정한다
+
+### 4.5 카와이 세팅 (지정)
+
+컨트롤릭 다음에 연결한다. Kawaii Physics 노드를 모아 둘 **빈 애니메이션 레이어 `KWI`** 를 만드는 세팅이다.
+
+1. 새 애님 블루프린트에 애니메이션 레이어 **`KWI`** 를 만든다. 안에 Kawaii Physics 노드는 넣지 않는다 (사용자가 나중에 손으로 넣는다)
+2. 메인 AnimGraph 에 `KWI` 레이어 노드(Linked Anim Layer)를 놓고 컨트롤릭 다음에 잇는다
+
+- 레이어 안에서 **입력 포즈를 출력 포즈에 바로 잇는다** (가정) — 잇지 않으면 레이어가 포즈를 통과시키지 않아 메시가 기본 포즈가 된다 **[Q15]**
+- 입력 포즈 이름은 `InPose_KWI` (관찰: 기준 결과물 Shoes 의 `KWI` 레이어)
+
+### 4.6 피직스에셋 세팅 (지정)
+
+카와이 다음에 **빈 RigidBody 노드**를 오더의 개수만큼 직렬로 잇는다. 기본 1개.
+
+1. 그 메시용 피직스 에셋을 새로 만든다 — 이름과 위치는 3장
+2. RigidBody 노드의 **Override Physics Asset** 에 그 에셋을 지정한다 (관찰: 기준 결과물의 Top 이 `PHY_..._Top_String_v001` 을 이렇게 쓴다)
+3. 메시에 원래 붙어 있던 피직스 에셋(`PHY_..._{파츠}_{버전}`)과 메시의 피직스 에셋 설정은 건드리지 않는다 (가정)
+
+- 새 피직스 에셋을 바디 없이 비워 둘지, 자동 생성한 바디를 넣을지는 정해지지 않았다 **[Q11]**
+- RigidBody 는 컴포넌트 공간 노드다. **Local To Component ─▶ RigidBody ─▶ Component To Local** 로 감싼다 (관찰: 기준 결과물 Top)
+- RigidBody 의 Simulation Space 는 `ComponentSpace` 다 (관찰)
+
+### 4.7 마무리 (지정)
+
+1. 별도 지시가 없으면 마지막 노드를 **Output Pose** 에 잇는다
+2. 새 애님 블루프린트를 전부 컴파일하고, 오류가 있으면 보고에 적는다
+3. 새로 만든 에셋을 전부 저장한다
+4. **새로 생긴 에셋을 종류별로 보고한다** (5장)
+
+호스트의 버전 관리(SVN)에 add / commit 하지 않는다. 사용자가 따로 요청할 때만 한다.
+
+## 5. 결과 보고 형식
+
+```
+RIG_A000010 디네이블 리깅 셋업 — CHN Set010 V001
+
+애님 블루프린트 (3)
+  /Game/MANU/Character/CHN/Set010/Rig/V001/ABP_MANU_CH_CHN_Set010_Pants_v001   트위스트
+  /Game/.../ABP_MANU_CH_CHN_Set010_Shoes_v001                                  트위스트 → 컨트롤릭 → 카와이
+  /Game/.../ABP_MANU_CH_CHN_Set010_Top_v001                                    트위스트 → RBF → 컨트롤릭 → 피직스
+컨트롤릭 (2)
+  /Game/.../Utility/CTR_MANU_CH_CHN_Set010_Shoes_v001
+  /Game/.../Utility/CTR_MANU_CH_CHN_Set010_Top_v001
+피직스 에셋 (1)
+  /Game/.../PHY_MANU_CH_CHN_Set010_Top_Tmp_v001
+
+참조한 원본
+  트위스트  /Game/MANU/Character/CHN/Basic/Rig/v006/Utility/CTR_MANU_CH_CHN_Basic_v006_Twist
+  RBF       /Game/MANU/Character/CHN/Basic/Rig/v006/ABP_MANU_CH_CHN_Basic_v006 (레이어 RBF)
+
+컴파일 · 저장 결과, 건너뛴 것, 가정으로 처리한 것
+```
+
+## 6. 예시 — 2.2 의 오더를 그대로 실행했을 때
+
+| 메시 | 노드 연결 | 새 에셋 |
+|------|----------|---------|
+| `SK_..._Pants_v001` | Copy Pose ─▶ 트위스트 ─▶ Output | ABP |
+| `SK_..._Shoes_v001` | Copy Pose ─▶ 트위스트 ─▶ 컨트롤릭 ─▶ KWI ─▶ Output | ABP, CTR |
+| `SK_..._Top_v001` | Copy Pose ─▶ 트위스트 ─▶ RBF ─▶ 컨트롤릭 ─▶ RigidBody ─▶ Output | ABP, CTR, PHY |
+
+## 7. 이 레시피가 하지 않는 것
+
+- Kawaii Physics 노드 자체와 그 설정, `Utility/Data_Physics/DA_*` 데이터 에셋 — `KWI` 레이어만 만들고 내용은 사용자가 채운다
+- 새 컨트롤릭 · 피직스 에셋의 **내용** 작성 (빈 상태로 만들기만 한다)
+- 메시의 Post Process Anim Blueprint 지정, 캐릭터 블루프린트(`BP_MANU_CH_{아바타}`) · 데이터 에셋(`DA_`)에 새 애님 블루프린트 연결 **[Q13]**
+
+## 8. 실행 수단 — 읽기는 확인됨, 쓰기 시험이 남았다
+
+Unreal MCP (`unreal-mcp`, `http://127.0.0.1:8000/mcp`) 로 실행한다. 연결 절차는 `MANUProject/Docs/Development/VFX_MCPWorkflow.md` 1~2장.
+MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
+
+2026-12-15 에 에디터(`MANU_JUN.uproject`)에 붙어 **읽기 전용 호출로** 확인한 결과다. 에셋을 만들거나 고치는 호출은 하지 않았다.
+같은 날 앞서 엔진 툴셋 소스만 읽고 내린 판정("애님 블루프린트 생성 불가")은 틀렸다 — 프로젝트 플러그인의 툴셋에 생성 툴이 있었다.
+
+| 단계 | 툴 | 판정 |
+|------|-----|------|
+| 에셋 찾기 · 폴더 생성 · 이름 변경 · 저장 | `AssetTools` (`find_assets` · `exists` · `create_folder` · `move` · `save_assets`) | 읽기 호출 확인. 쓰기는 미실행 |
+| **애님 블루프린트 생성** (스켈레톤 지정) | `KawaiiPhysicsToolset.create_anim_blueprint(folder_path, asset_name, skeleton)` | **툴 있음** (미실행). 프리뷰 메시를 지정하는 툴은 찾지 못했다 |
+| AnimGraph 노드 생성 | `BlueprintTools.create_node` — `find_node_types` 가 AnimGraph 에서 아래 타입을 전부 돌려준다 | 타입 조회 확인. 생성은 미실행 |
+| 노드 속성 설정 | `ObjectTools.set_properties` — `get_properties` 로 노드의 `node` 구조체가 읽힌다 | 읽기 확인. 쓰기는 미실행 |
+| 핀 연결 | `BlueprintTools.connect_pins` — `get_node_infos` 로 핀과 연결이 읽힌다 | 읽기 확인. 연결은 미실행 |
+| 빈 컨트롤릭 생성 + 메시 본 가져오기 | `ControlRigTools.create(path)` · `import_bones_from_asset(control_rig, skeletal_mesh)` | 툴 있음 (미실행) |
+| 피직스 에셋 생성 | `PhysicsAssetToolset.CreateFromMesh(meshPath, bAssignToMesh)` — 바디 자동 생성, 이름 `{메시}_PhysicsAsset` → `move` 로 이름 변경 | 툴 있음 (미실행). 바디 0개로 만드는 툴은 없다 — `RemoveBody` 로 지워야 한다 **[Q11]** |
+| 컴파일 | `KawaiiPhysicsToolset.compile_anim_blueprint` (메시지를 돌려준다) · `BlueprintTools.compile_blueprint` | 툴 있음 (미실행) |
+| **애니메이션 레이어 생성** (`RBF` · `KWI`) | 전용 툴 없음. `BlueprintTools.add_function_graph` 가 애니메이션 레이어를 만드는지 모른다 | **미확인 — 남은 빈칸** |
+| **RBF 노드 복사** | 복사 툴 없음. Pose Driver 노드를 `create_node` 로 만들고 원본 노드의 `node` 속성을 읽어 그대로 쓰는 방법 | 원본 속성 읽기 확인. 쓰기는 미실행 |
+
+**AnimGraph 노드 타입 ID** (관찰 — `find_node_types`)
+
+| 노드 | `type_id` |
+|------|-----------|
+| Copy Pose From Mesh | `Animation\|Misc.\|CopyPoseFromMesh` |
+| Control Rig | `Misc.\|ControlRig` |
+| RigidBody | `Animation\|Dynamics\|RigidBody` |
+| Local To Component / Component To Local | `Animation\|ConvertSpaces\|LocalToComponent` · `Animation\|ConvertSpaces\|ComponentToLocal` |
+| Pose Driver | `Animation\|Poses\|PoseDriver` |
+| 레이어의 입력 포즈 | `Animation\|LinkedAnimGraphs\|InputPose` |
+| 레이어 노드 (Linked Anim Layer) | `LinkedAnimLayers\|{레이어 이름}-LinkedAnimLayer` — 그 블루프린트에 레이어가 **이미 있을 때만** 나온다 |
+
+**노드 속성 이름** (관찰 — `get_properties(instance=노드, properties=["node"])`)
+
+| 설정 | `node` 구조체 안의 이름 | 기준 결과물의 값 |
+|------|------------------------|-----------------|
+| Use Attached Parent | `bUseAttachedParent` | `true` (세 메시 모두) |
+| Control Rig Class | `controlRigAssetReference.blueprintRigClass` | `{컨트롤릭 에셋 경로}.{이름}_C` |
+| Override Physics Asset | `overridePhysicsAsset` | `…/PHY_MANU_CH_CHN_Set010_Top_String_v001` |
+| 레이어 노드의 레이어 | `layer` | `RBF` · `KWI` |
+| 입력 포즈 이름 | `name` | `InPose_RBF` · `InPose_KWI` |
+| Pose Driver | `sourceBones` · `poseTargets` · `rBFParams` · `driveSource` · `driveOutput` · `poseAsset` 등 | 원본에서 읽어 옮긴다 |
+
+- 노드 경로는 `{블루프린트 경로}.{이름}:{그래프}.{노드 이름}` 이다 — 예 `…/ABP_X.ABP_X:AnimGraph.AnimGraphNode_ControlRig_0`
+- `BlueprintTools.read_graph_dsl` 은 AnimGraph 에서 빈 문자열을 돌려준다. DSL(`write_graph_dsl`)로는 AnimGraph 를 다룰 수 없다
+- `ProgrammaticToolset.execute_tool_script` 는 `json` · `datetime` · `re` · `time` · `copy` · `math` 만 허용한다. `unreal` 모듈은 쓸 수 없다
+- `CreateFromMesh` 는 `bAssignToMesh = false` 로 부른다 — 메시의 피직스 에셋 설정을 건드리지 않기 위해서다 (4.6)
+
+**판정: 레시피의 단계 대부분에 맞는 툴이 있다. 남은 것은 (1) 실제로 쓰는 호출이 AnimGraph 에서 되는지, (2) 애니메이션 레이어를 만들 방법이다.**
+둘 다 에셋을 쓰는 시험이라 사용자 승인을 받고 임시 폴더에서 한다. 시험 순서는 `../docs/RIG_A000010_Review.md` D 장에 있다.
+시험이 끝나면 이 장을 실제 호출 순서로 다시 쓰고 상태를 바꾼다.
+
+## 변경 기록
+
+| 날짜 | 내용 |
+|------|------|
+| 2026-12-15 | 초안 등록. 사용자 설명 + `CHN/Set010/Rig/V001`, `CHN/Basic/Rig/v006` 에셋 관찰을 바탕으로 정리 |
+| 2026-12-15 | 용어를 레시피 · 오더로 변경. 사용자 답변 반영 — 애님블푸 이름(`SK_`→`ABP_`) 확정, `Tmp` 는 임시 이름, 트위스트는 이름에 `Twist` 가 든 컨트롤릭으로 탐색, 같은 이름 에셋은 알리고 쓰지 않음, 빈 컨트롤릭 = 메시 우클릭 생성과 같은 결과, 개수 표기 `N개`, 파츠 `Accessory` 추가, **카와이 세팅(레이어 `KWI`) 추가**, 엑셀 형식 정리, 실행 수단 대조표 추가 |
+| 2026-12-15 | Unreal MCP 에 붙어 읽기 전용으로 확인 — 8장을 실제 툴 · 노드 타입 · 속성 이름으로 다시 씀 (애님 블루프린트 생성 툴 있음), 레이어 이름 `RBF` · `KWI` 와 입력 포즈 이름을 관찰로 확정, RBF 레이어 안의 순서와 RigidBody 감싸는 방식 추가. 오더 엑셀 템플릿(`templates/`) 추가 |
