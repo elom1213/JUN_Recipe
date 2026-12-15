@@ -97,34 +97,43 @@
 - 확인한 것: 툴셋 목록, 기준 결과물과 원본의 그래프 · 노드 · 연결(C 장), AnimGraph 의 노드 타입 조회, 노드 속성 읽기. 결과는 레시피 8장
 - 하지 않은 것: 에셋을 만들거나 고치는 호출 전부
 
+### 2026-12-15 쓰기 시험 (`SIN/Set011/Rig/V001/JP__Test`)
+
+SIN Set011 오더(트위스트 = 상의 · 하의 · 신발, RBF = 상의)를 받고, 본 실행 전에 사용자 승인으로 시험했다.
+시험 에셋 `ABP_JP_Test_RIG_A000010_Top` 하나만 만들었고 대상 폴더의 다른 에셋은 건드리지 않았다.
+
+| 단계 | 결과 |
+|------|------|
+| `create_anim_blueprint` (스켈레톤 = `SKEL_MANU_CH_SIN_Set011_Top_v001`) | 됨 — `AnimGraph` 에 Output Pose 만 있는 상태로 만들어진다 |
+| `create_node` — Copy Pose From Mesh · Control Rig · Pose Driver | 됨 |
+| `set_properties` — `bUseAttachedParent`, `controlRigAssetReference.blueprintRigClass` | 됨 — 다시 읽어 같은 값 확인 |
+| Pose Driver 속성 복사 (원본 `SIN/Basic/Rig/V005` 의 `clavicle_l`) | 됨 — `sourcePose` 를 뺀 14개 속성이 전부 같고 `poseTargets` 5개도 그대로다. 노드 제목도 `PoseDriver-Source:clavicle_l` 로 바뀐다 |
+| `connect_pins` + `compile_anim_blueprint` | 됨 — 컴파일 성공 |
+| `add_function_graph("RBF")` | **레이어가 아니다** — 일반 함수 그래프(`EdGraph`, 함수 진입 노드)가 생긴다. `LinkedAnimLayers\|RBF-LinkedAnimLayer` 타입도 나오지 않는다. `remove_function_graph` 로 지웠다 |
+| 전체 툴셋(57개)에서 레이어 · 스켈레톤 교체 · 노드 복사 툴 검색 | 없음 |
+
+해 보지 않은 것: 컨트롤릭 생성, 피직스 에셋 생성, 에셋 저장, 레이어 안에서의 노드 생성(레이어가 없어서).
+
 ### 판정
 
 | 구분 | 내용 |
 |------|------|
-| 툴이 있고 읽기까지 확인한 것 | 에셋 탐색, AnimGraph 노드 타입 조회, 노드 속성 · 핀 읽기 |
-| 툴이 있지만 불러 보지 않은 것 | **애님 블루프린트 생성**(`KawaiiPhysicsToolset.create_anim_blueprint`), 노드 생성, 속성 쓰기, 핀 연결, 컨트롤릭 생성, 피직스 에셋 생성, 컴파일, 저장 |
-| 전용 툴이 없는 것 | **애니메이션 레이어 생성**(`RBF` · `KWI`), 노드 복사 |
+| 되는 것 (시험함) | 애님 블루프린트 생성, AnimGraph 노드 생성 · 속성 쓰기 · 핀 연결, 컴파일, Pose Driver 속성 복사 |
+| 툴이 있지만 불러 보지 않은 것 | 컨트롤릭 생성, 피직스 에셋 생성, 저장 |
+| **안 되는 것** | **애니메이션 레이어 생성** (`RBF` · `KWI`) |
 | 찾지 못한 것 | 애님 블루프린트의 프리뷰 메시 지정 |
 
-### 남은 빈칸을 채우는 방법
+### 레이어를 만드는 방법의 후보 — 사용자가 정한다
 
-1. **쓰기 시험 (다음 단계)** — 아래 순서로 임시 폴더에서 해 본다. 레이어가 `add_function_graph` 로 만들어지면 기본 툴만으로 레시피가 끝까지 된다
-2. **레이어가 안 만들어지면** — (가) 빈 `RBF` · `KWI` 레이어가 든 애님 블루프린트를 미리 만들어 두고 `AssetTools.duplicate` 로 복제한다.
-   세트마다 스켈레톤이 달라 대상 스켈레톤을 바꾸는 단계가 필요한데 그 툴은 찾지 못했다.
-   (나) `MANUProject/Plugins/JUN` 에 레이어 생성 함수 하나만 든 툴셋을 만든다 — C++ 빌드가 필요하고 팀 프로젝트의 플러그인이므로 호스트 규칙을 따른다
-3. **RBF 노드 복사** — 복사 툴 대신 Pose Driver 노드를 새로 만들고 원본의 속성을 읽어 옮긴다. `poseTargets` 같은 배열 속성이 그대로 써지는지는 시험해 봐야 안다
+툴셋은 파이썬으로 등록된다 (`KawaiiPhysics/Content/Python/kawaii_physics_toolset/toolset.py` 가 `toolset_registry.tool_call` 을 쓴다).
+다만 레이어 생성은 엔진의 파이썬 노출 함수에 없어서(`BlueprintEditorLibrary.add_function_graph` 는 일반 함수만 만든다) 파이썬만으로는 안 된다.
 
-### 다음 단계 — 쓰기 시험
-
-에셋을 쓰는 시험이므로 **사용자가 시험 폴더를 정해 주고 승인한 뒤에** 한다. 기준 결과물과 세트 폴더는 건드리지 않는다.
-"RIG_A000010 쓰기 시험해줘" 라고 하면 아래를 순서대로 하고, 막히는 단계에서 멈춰 알린다.
-
-1. `create_anim_blueprint` 로 시험용 애님 블루프린트 생성 (스켈레톤 = 기준 세트의 스켈레톤)
-2. AnimGraph 에 Copy Pose From Mesh · Control Rig · RigidBody 노드 생성, 속성 쓰기, 핀 연결, 컴파일
-3. `add_function_graph` 로 `KWI` 를 만들어 보고, 그것이 애니메이션 레이어인지(`LinkedAnimLayers|KWI-LinkedAnimLayer` 타입이 조회되는지) 확인
-4. Pose Driver 노드를 하나 만들어 원본 속성을 옮겨 보고, 원본과 값이 같은지 다시 읽어 대조
-5. 컨트롤릭 생성 + 본 가져오기, `CreateFromMesh(bAssignToMesh=false)` + 이름 변경
-6. 시험 에셋을 지울지 남길지 사용자에게 묻는다
+1. **C++ 함수 하나 + 파이썬 툴** — 에디터 모듈에 "애님 블루프린트에 애니메이션 레이어 추가" 함수를 만들고 파이썬 툴셋으로 노출한다.
+   가장 확실하지만 C++ 빌드가 필요하다. 호스트의 JUN 플러그인은 파이썬 전용이라(빌드 없음) 어디에 둘지 정해야 한다
+2. **템플릿 복제** — 빈 `RBF` · `KWI` 레이어가 든 애님 블루프린트를 복제(`AssetTools.duplicate`)한다. 세트마다 스켈레톤이 달라
+   복제본의 대상 스켈레톤을 바꿔야 하는데, 그 툴이 없고 파이썬으로 되는지도 확인하지 못했다
+3. **레이어만 손으로** — 레시피가 레이어 없는 부분까지 만들고 멈춘다. 사용자가 에디터에서 빈 레이어를 추가한 뒤
+   "이어서" 라고 하면 레이어 안의 노드와 메인 그래프의 레이어 노드를 잇는다. 지금 당장 되지만 레시피가 한 번에 끝나지 않는다
 
 ## E. 그 밖의 제안
 
