@@ -16,6 +16,7 @@
 | Q10 | "빈 컨트롤릭" 의 뜻 | 스켈레탈 메시를 우클릭해 컨트롤릭을 만든 것과 같은 결과. 안에 노드는 없다 |
 | Q12 | 기준 결과물의 Kawaii Physics 는 범위 밖인가 | 오더에서 인자가 빠져 있었다. **카와이 세팅**을 추가 — 컨트롤릭 다음에 빈 애니메이션 레이어 `KWI` 를 만든다 |
 | — | 개수를 말하는 방법 | `컨트롤릭 세팅 - 신발 3개, 상의 5개`. 읽는 것은 문제없다 (이름 규칙은 B 의 Q3) |
+| Q16 | 기준 결과물 Top 은 메인 AnimGraph 에서 Copy Pose From Mesh 가 연결에서 빠져 있고 입력 포즈 노드가 대신 이어져 있다. 의도한 것인가 | **언제나 Copy Pose From Mesh 를 처음에 만들고 잇는다.** 입력 포즈는 사용자가 시험 중인 에셋의 상태다 |
 
 ## B. 아직 비어 있는 것
 
@@ -28,7 +29,6 @@
 | **Q11** | "빈 피직스 에셋" 은 바디가 0개인가, 자동 생성한 바디가 들어 있는가 | 정해질 때까지 묻는다 |
 | Q13 | 새 애님블푸를 메시의 Post Process Anim Blueprint 나 `BP_MANU_CH_{아바타}` · `DA_` 에 연결하는 일도 맡는가 | 연결하지 않는다 |
 | **Q15** | `KWI` 레이어 안에서 입력 포즈를 출력 포즈에 바로 이어 두는가? | 바로 잇는다 (잇지 않으면 메시가 기본 포즈가 된다). 입력 포즈 이름은 `InPose_KWI` 로 확인됨 (C 장) |
-| **Q16** | 기준 결과물 Top 은 메인 AnimGraph 에서 **Copy Pose From Mesh 가 연결에서 빠져 있고 입력 포즈 노드가 대신** 이어져 있다. 의도한 것인가, 작업 중 상태인가 | 레시피대로 Copy Pose From Mesh 를 첫 노드로 잇는다 |
 
 ### Q3 에 대한 제안
 
@@ -51,7 +51,7 @@
 |----------------|------|---------|
 | Pants | Copy Pose ─▶ 컨트롤릭(Twist) ─▶ Output | 같다 |
 | Shoes | Copy Pose ─▶ 컨트롤릭(Twist) ─▶ 컨트롤릭(Shoes) ─▶ 레이어 `KWI` ─▶ Output | 같다. 연결되지 않은 입력 포즈 노드가 하나 남아 있다 |
-| Top | **입력 포즈** ─▶ 컨트롤릭(Twist) ─▶ 레이어 `RBF` ─▶ 컨트롤릭(Top) ─▶ Local To Component ─▶ RigidBody ─▶ Component To Local ─▶ Output | 순서는 같다. **Copy Pose 노드는 있지만 연결되어 있지 않다** → Q16 |
+| Top | **입력 포즈** ─▶ 컨트롤릭(Twist) ─▶ 레이어 `RBF` ─▶ 컨트롤릭(Top) ─▶ Local To Component ─▶ RigidBody ─▶ Component To Local ─▶ Output | 순서는 같다. Copy Pose 노드는 있지만 연결되어 있지 않다 — 사용자가 시험 중인 상태이고 레시피는 따르지 않는다 (Q16) |
 
 ### 레이어
 
