@@ -4,7 +4,7 @@
 |------|-----|
 | ID | `RIG_A000010` |
 | 별칭 | 디네이블 리깅 셋업 · 리깅 셋업 디네이블 · 디네이블 리깅 세팅 |
-| 상태 | 초안 — 2026-12-15 등록, 아직 실행한 적 없음. **레이어(`RBF` · `KWI`)를 만들 수단이 없다. 레이어가 필요 없는 구성은 실행할 수 있다 (8장)** |
+| 상태 | 실행함 — 2026-12-15 첫 실행 (SIN Set011 V001: 트위스트 · RBF). 컨트롤릭 · 카와이 · 피직스 세팅은 아직 실행한 적 없다 (8장) |
 | 호스트 | `C:\MANUSetup` (`/Game/` = `MANUProject/Content/`) |
 | 기준 결과물 | `/Game/MANU/Character/CHN/Set010/Rig/V001` (사용자가 손으로 만든 정답 예시) |
 | 확인 필요 항목 | `../docs/RIG_A000010_Review.md` — 본문의 **[Q번호]** 가 그 문서의 항목을 가리킨다 |
@@ -33,7 +33,7 @@ Copy Pose From Mesh ─▶ [트위스트] ─▶ [RBF] ─▶ [컨트롤릭 × n
 |------|------|-----------|------|
 | 아바타 | 필수 | `CHN` | `/Game/MANU/Character/` 바로 아래 폴더 이름 |
 | 세트 번호 | 필수 | `010번` → `Set010` | 항상 세 자리로 0 을 채운다 (지정) |
-| 리그 버전 | 선택 | `v001` | 생략하면 세트의 `Rig/` 아래 가장 높은 버전 (가정) **[Q5]** |
+| 리그 버전 | 선택 | `v001` · `1` | 숫자만 적으면 세 자리로 채운다 (`1` = `v001`, 지정). 생략하면 세트의 `Rig/` 아래 가장 높은 버전 (가정) **[Q5]** |
 | 트위스트 세팅 | 선택 | 파츠 목록 | 생략 = 대상 없음 |
 | RBF 세팅 | 선택 | 파츠 목록 | 생략 = 대상 없음 |
 | 컨트롤릭 세팅 | 선택 | 파츠 목록 + 파츠별 개수 | 개수 기본 1 (지정) |
@@ -96,7 +96,7 @@ RBF 세팅 - 상의
 - **셀 위치가 아니라 B열의 글자로 판별한다.** 행이 밀리거나 순서가 바뀌어도 같은 오더다
 - B열은 띄어쓰기를 무시하고 읽는다 (`피직스 에셋` = `피직스에셋`). 머리글 행(`항목`, `세팅`)과 빈 행은 건너뛴다
 - `레시피` 값이 이 레시피의 ID 가 아니면 실행하지 않는다
-- `세트` 는 `Set010` · `010` · `10` 을 모두 `Set010` 으로 읽는다. `버전` 은 대소문자를 가리지 않는다
+- `세트` 는 `Set010` · `010` · `10` 을 모두 `Set010` 으로 읽는다. `버전` 은 대소문자를 가리지 않고, 숫자만 적으면 세 자리 버전이다 — `1` = `v001` (지정)
 - 엑셀의 아바타 · 세트 · 버전이 **엑셀이 놓인 폴더 경로와 다르면** 멈추고 알린다 (가정)
 - 세팅 행이 없거나 대상이 비어 있으면 그 세팅은 대상 없음이다. 대상 칸에 **`없음`** 이라고 적어도 대상 없음이다 (지정)
 - 대상 칸의 글자가 파츠 이름도 `전부` 도 `없음` 도 아니면(오타 포함) 추측하지 않고 묻는다
@@ -194,7 +194,7 @@ RBF 다음에 **빈 Control Rig 노드**를 오더의 개수만큼 직렬로 잇
 1. 새 애님 블루프린트에 애니메이션 레이어 **`KWI`** 를 만든다. 안에 Kawaii Physics 노드는 넣지 않는다 (사용자가 나중에 손으로 넣는다)
 2. 메인 AnimGraph 에 `KWI` 레이어 노드(Linked Anim Layer)를 놓고 컨트롤릭 다음에 잇는다
 
-- 레이어 안에서 **입력 포즈를 출력 포즈에 바로 잇는다** (가정) — 잇지 않으면 레이어가 포즈를 통과시키지 않아 메시가 기본 포즈가 된다 **[Q15]**
+- 레이어 안에서 **입력 포즈를 출력 포즈에 바로 잇는다** (가정) — 잇지 않으면 레이어가 포즈를 통과시키지 않아 메시가 기본 포즈가 된다 **[Q15]**. 템플릿으로 만든 레이어는 둘이 이어져 있지 않으므로 `connect_pins` 로 직접 잇는다 (8장)
 - 입력 포즈 이름은 `InPose_KWI` (관찰: 기준 결과물 Shoes 의 `KWI` 레이어)
 
 ### 4.6 피직스에셋 세팅 (지정)
@@ -270,15 +270,15 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 
 | 단계 | 툴 | 판정 |
 |------|-----|------|
-| 에셋 찾기 · 폴더 생성 · 이름 변경 · 저장 | `AssetTools` (`find_assets` · `exists` · `create_folder` · `move` · `save_assets`) | 읽기 호출 확인. 쓰기는 미실행 |
-| **애님 블루프린트 생성** — 레이어가 필요 없는 메시 | `JunRecipeToolset``.create_anim_blueprint(folder_path, asset_name, skeleton)` | 헤드리스 확인 (2026-12-15). 컴파일 · 저장은 하지 않는다. 프리뷰 메시는 지정할 수 없다 |
+| 에셋 찾기 · 폴더 생성 · 이름 변경 · 저장 | `AssetTools` (`find_assets` · `exists` · `create_folder` · `move` · `save_assets`) | `find_assets` · `exists` · `save_assets` **확인**. `create_folder` · `move` 는 미실행 |
+| **애님 블루프린트 생성** — 레이어가 필요 없는 메시 | `JunRecipeToolset``.create_anim_blueprint(folder_path, asset_name, skeleton)` | **쓰기 확인.** 컴파일 · 저장은 하지 않는다. 프리뷰 메시는 지정할 수 없다 |
 | AnimGraph 노드 생성 | `BlueprintTools.create_node` — `find_node_types` 가 AnimGraph 에서 아래 타입을 전부 돌려준다 | **쓰기 확인** (Copy Pose From Mesh · Control Rig · Pose Driver) |
 | 노드 속성 설정 | `ObjectTools.set_properties` — `get_properties` 로 노드의 `node` 구조체가 읽힌다 | **쓰기 확인** — 값은 `{"node": {…}}` 로 감싼 JSON 문자열. 쓴 뒤 다시 읽어 같음을 확인했다 |
 | 핀 연결 | `BlueprintTools.connect_pins` — `get_node_infos` 로 핀과 연결이 읽힌다 | **쓰기 확인** — 핀은 `get_node_infos` 가 돌려주는 `pin_id` 를 그대로 넘긴다 |
 | 빈 컨트롤릭 생성 + 메시 본 가져오기 | `ControlRigTools.create(path)` · `import_bones_from_asset(control_rig, skeletal_mesh)` | 툴 있음 (미실행) |
 | 피직스 에셋 생성 | `PhysicsAssetToolset.CreateFromMesh(meshPath, bAssignToMesh)` — 바디 자동 생성, 이름 `{메시}_PhysicsAsset` → `move` 로 이름 변경 | 툴 있음 (미실행). 바디 0개로 만드는 툴은 없다 — `RemoveBody` 로 지워야 한다 **[Q11]** |
-| 컴파일 | `BlueprintTools.compile_blueprint` (엔진 기본) | 미실행. 템플릿 툴로 만든 것은 만들 때 한 번 컴파일되어 있다 — 노드를 넣은 뒤 다시 컴파일한다 |
-| **애님 블루프린트 생성** — RBF · 카와이 대상인 메시 (레이어 포함) | `JunRecipeToolset``.create_anim_blueprint_from_template(folder_path, asset_name, skeleton, layers)` — `layers` 는 `["RBF"]` · `["KWI"]` · `["RBF", "KWI"]` 중 그 메시에 필요한 것 | 헤드리스 확인 (2026-12-15). 레이어를 새로 만드는 엔진 함수는 없어서(`add_function_graph` 는 일반 함수 그래프), 빈 레이어가 든 템플릿을 복제하고 스켈레톤을 바꾼다. 남긴 레이어 안에는 입력 포즈(`InPose_RBF` · `InPose_KWI`)가 출력에 바로 이어져 있다 |
+| 컴파일 | `BlueprintTools.compile_blueprint` (엔진 기본) | **쓰기 확인** — 오류가 없으면 `returnValue` 가 `null` 이고, 오류가 있으면 호출이 실패한다 |
+| **애님 블루프린트 생성** — RBF · 카와이 대상인 메시 (레이어 포함) | `JunRecipeToolset``.create_anim_blueprint_from_template(folder_path, asset_name, skeleton, layers)` — `layers` 는 `["RBF"]` · `["KWI"]` · `["RBF", "KWI"]` 중 그 메시에 필요한 것 | **쓰기 확인** (`["RBF"]`). 레이어를 새로 만드는 엔진 함수는 없어서(`add_function_graph` 는 일반 함수 그래프), 빈 레이어가 든 템플릿을 복제하고 스켈레톤을 바꾼다. 남긴 레이어 안에는 입력 포즈(`InPose_RBF` · `InPose_KWI`)와 출력 노드가 있고 **서로 이어져 있지 않다** |
 | **RBF 노드 복사** | 복사 툴 없음. Pose Driver 노드를 `create_node` 로 만들고 원본 노드의 `node` 속성을 읽어 그대로 쓰는 방법 | **쓰기 확인** — 원본의 `node` 속성에서 `sourcePose` 만 빼고 그대로 쓰면 `poseTargets` 까지 전부 같게 옮겨진다 |
 
 **AnimGraph 노드 타입 ID** (관찰 — `find_node_types`)
@@ -315,13 +315,22 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 - **실행 전에 `list_toolsets` 로 이 툴셋이 있는지 확인한다.** 없으면 쓰지 않고 알린다 — JUN 플러그인이 없거나, 플러그인을 넣은 뒤 에디터를 재시작하지 않은 것이다
 - 두 툴 모두 같은 경로에 에셋이 있으면 만들지 않고 오류를 낸다 (5장의 "알리고 멈춘다" 와 같은 방향)
 - 레이어가 든 애님 블루프린트에서는 메인 AnimGraph 에 레이어 노드(`LinkedAnimLayers|{레이어}-LinkedAnimLayer`)를 만들 수 있다
-- RBF 레이어: 원본의 Pose Driver 를 레이어 안에 4.3 의 순서로 만들고, `InPose_RBF` 와 출력 사이의 연결을 끊고 그 사이에 잇는다
 
-**판정: 필요한 툴은 다 있다. 켜진 에디터에서 MCP 로 끝까지 불러 본 적은 아직 없다.**
+**호출 순서** (2026-12-15 SIN Set011 실행에서 쓴 그대로)
 
-- `JunRecipeToolset` 의 두 툴은 KawaiiPhysics 가 없는 빈 프로젝트에서 헤드리스로 확인했다 (UE 5.8.4). MCP 를 거친 호출은 미실행
-- 레이어 **안**에 노드를 만들고 잇는 것, 레이어 노드를 메인 그래프에 만드는 것, 컨트롤릭 · 피직스 에셋 생성, 저장은 아직 불러 보지 않았다
-- 그래서 첫 오더는 한 단계씩 결과를 다시 읽어 확인하며 진행하고, 막히는 단계가 있으면 멈추고 알린다. 끝나면 이 장을 실제 호출 순서로 다시 쓴다
+1. 점검: `list_toolsets` 에 `JunRecipeToolset` · `exists` 로 대상 메시 / 만들 에셋 / 원본 · `find_assets(folder, "Twist", recursive=false)` · 원본의 `list_graphs` 에 `RBF`
+2. 생성: 레이어가 없으면 `create_anim_blueprint`, 있으면 `create_anim_blueprint_from_template(layers=[…])`
+3. 메인 AnimGraph: `create_node` 로 Copy Pose From Mesh → Control Rig → (레이어 노드) 를 만들고 `set_properties` 로
+   `bUseAttachedParent` · `controlRigAssetReference.blueprintRigClass` 를 쓴 뒤, `get_node_infos` 의 `pin_id` 로 앞에서부터 `connect_pins`
+   - 입력 핀 이름: Control Rig = `Source`, Output Pose = `Result`, Pose Driver = `SourcePose`. 레이어 노드는 만들면 `layer` 가 이미 들어 있다
+4. RBF 레이어: 원본 레이어의 Pose Driver 마다 `get_properties(["node"])` → `sourcePose` 를 뺀 나머지를 새 Pose Driver 에 `set_properties`
+   → 다시 읽어 원본과 같은지 비교 → `InPose_RBF` ─▶ 4.3 의 순서 ─▶ Output Pose 로 `connect_pins`
+5. `compile_blueprint` → 그래프를 다시 읽어 연결 확인 → `save_assets([새 에셋 경로…])`
+
+**판정: 트위스트 · RBF 구성은 끝까지 실행했다 (2026-12-15, SIN Set011 — 생성 · 노드 · 레이어 · 컴파일 · 저장).**
+
+- 아직 불러 보지 않은 것: 컨트롤릭 생성(`ControlRigTools`), 피직스 에셋 생성(`PhysicsAssetToolset`), `create_folder` · `move`, `KWI` 레이어, RigidBody 노드
+- 그 세팅이 든 첫 오더는 그 단계에서 결과를 다시 읽어 확인하며 진행하고, 막히면 멈추고 알린다. 끝나면 위 호출 순서에 더한다
 
 ## 변경 기록
 
@@ -334,3 +343,4 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 2026-12-15 | 사용자 지정 — KawaiiPhysics 플러그인 없이 실행되어야 한다. 그 플러그인의 툴(애님 블루프린트 생성 · 컴파일)은 JUN 툴셋 · 엔진 기본 툴로 바꾼다. 경로 · 이름 규칙은 MANU 프로젝트 것을 유지 |
 | 2026-12-15 | 사용자 답변 반영 — 대상 칸의 `없음` 은 대상 없음. `JP__Test` 쓰기 시험 결과로 8장 판정 갱신 — 애님 블루프린트 생성 · 노드 생성 · 속성 쓰기 · 핀 연결 · 컴파일 · Pose Driver 복사는 됨, **애니메이션 레이어 생성은 툴이 없음** |
 | 2026-12-15 | JUN 플러그인에 `JunRecipeToolset`(A00550) 추가 — 8장의 생성 · 컴파일 툴을 JUN 툴 · 엔진 기본 툴로 교체, 레이어는 템플릿 복제 툴로 만든다. 프리뷰 메시는 MCP 로 지정할 수 없음을 4.1 에 적음 |
+| 2026-12-15 | **첫 실행** — SIN Set011 V001 (트위스트 3 · RBF 1). 8장에 실제 호출 순서와 핀 이름을 적음. 사용자 답변 반영 — 버전 `1` = `v001`. 템플릿 레이어는 입력과 출력이 이어져 있지 않음(정정) |
