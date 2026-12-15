@@ -149,6 +149,8 @@ RBF 세팅 - 상의
   - 레이어가 든 애님 블루프린트(`create_anim_blueprint_from_template`)에는 지정할 수단이 없다. 그 메시가 스켈레톤의 기본 프리뷰 메시가
     아니면 **쓰기 전에 알리고**, 만든 뒤 결과 보고에 "프리뷰 메시를 손으로 지정해야 하는 에셋" 으로 적는다
   - 지정 결과는 저장 뒤 에셋 레지스트리 태그 `PreviewSkeletalMesh` 로 확인한다 (`AssetTools.get_asset_tags`)
+  - **이미 만든 애님 블루프린트의 프리뷰 메시를 바로잡을 때**는 지우고 다시 만든다 — 참조하는 에셋이 없는지(`get_referencers`) 먼저 확인하고,
+    기존 노드의 `node` 속성과 연결을 읽어 둔 뒤 `delete` → `create_anim_blueprint(preview_mesh=…)` → 노드 · 연결을 그대로 다시 만든다 (2026-12-15 SIN Set011 Pants · Shoes)
 - AnimGraph 의 첫 노드는 **Copy Pose From Mesh**, **Use Attached Parent = 체크** (지정)
   — **언제나** 이 노드를 먼저 만들고 체인의 맨 앞에 잇는다. 메인 AnimGraph 에 입력 포즈(Input Pose) 노드는 만들지 않는다
   (기준 결과물 Top 은 Copy Pose 대신 입력 포즈가 이어져 있는데, 사용자가 시험 중인 상태라 따르지 않는다)
@@ -276,7 +278,7 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 단계 | 툴 | 판정 |
 |------|-----|------|
 | 에셋 찾기 · 폴더 생성 · 이름 변경 · 저장 | `AssetTools` (`find_assets` · `exists` · `create_folder` · `move` · `save_assets`) | `find_assets` · `exists` · `save_assets` **확인**. `create_folder` · `move` 는 미실행 |
-| **애님 블루프린트 생성** — 레이어가 필요 없는 메시 | `JunRecipeToolset.create_anim_blueprint(folder_path, asset_name, skeleton, preview_mesh)` — `preview_mesh` 에 그 메시를 넘긴다 (4.1) | **쓰기 확인** (`preview_mesh` 는 헤드리스 확인, MCP 로는 미실행). 컴파일 · 저장은 하지 않는다 |
+| **애님 블루프린트 생성** — 레이어가 필요 없는 메시 | `JunRecipeToolset.create_anim_blueprint(folder_path, asset_name, skeleton, preview_mesh)` — `preview_mesh` 에 그 메시를 넘긴다 (4.1) | **쓰기 확인** (`preview_mesh` 포함 — 2026-12-15 SIN Set011 Pants · Shoes, 저장 뒤 태그 `PreviewSkeletalMesh` 가 그 메시). 컴파일 · 저장은 하지 않는다 |
 | AnimGraph 노드 생성 | `BlueprintTools.create_node` — `find_node_types` 가 AnimGraph 에서 아래 타입을 전부 돌려준다 | **쓰기 확인** (Copy Pose From Mesh · Control Rig · Pose Driver) |
 | 노드 속성 설정 | `ObjectTools.set_properties` — `get_properties` 로 노드의 `node` 구조체가 읽힌다 | **쓰기 확인** — 값은 `{"node": {…}}` 로 감싼 JSON 문자열. 쓴 뒤 다시 읽어 같음을 확인했다 |
 | 핀 연결 | `BlueprintTools.connect_pins` — `get_node_infos` 로 핀과 연결이 읽힌다 | **쓰기 확인** — 핀은 `get_node_infos` 가 돌려주는 `pin_id` 를 그대로 넘긴다 |
@@ -350,3 +352,4 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 2026-12-15 | JUN 플러그인에 `JunRecipeToolset`(A00550) 추가 — 8장의 생성 · 컴파일 툴을 JUN 툴 · 엔진 기본 툴로 교체, 레이어는 템플릿 복제 툴로 만든다. 프리뷰 메시는 MCP 로 지정할 수 없음을 4.1 에 적음 |
 | 2026-12-15 | **첫 실행** — SIN Set011 V001 (트위스트 3 · RBF 1). 8장에 실제 호출 순서와 핀 이름을 적음. 사용자 답변 반영 — 버전 `1` = `v001`. 템플릿 레이어는 입력과 출력이 이어져 있지 않음(정정) |
 | 2026-12-15 | 사용자 피드백 — 애님 블루프린트마다 **자기 메시를 프리뷰 메시로** 지정한다 (첫 실행에서 셋 다 Top 으로 보였다). 4.1 · 8장에 `preview_mesh` 인자와, 레이어가 든 에셋에는 지정할 수 없다는 한계를 적음 |
+| 2026-12-15 | SIN Set011 의 Pants · Shoes 애님 블루프린트를 `preview_mesh` 를 넘겨 다시 만듦 (지우고 재생성, 노드 구성은 같음). MCP 로 `preview_mesh` 쓰기 확인 — 8장 판정 갱신, 4.1 에 이미 만든 에셋을 바로잡는 방법 추가. Top 은 레이어가 있어 지정하지 못했고 스켈레톤의 기본 메시(Top)로 보인다 |
