@@ -143,7 +143,12 @@ RBF 세팅 - 상의
 세팅 대상 여부와 관계없이 **대상 폴더의 모든 `SK_`** 에 대해 만든다.
 
 - 대상 스켈레톤 = 그 메시의 스켈레톤 (관찰: Set010 은 세 메시가 `SKEL_MANU_CH_CHN_Set010_v001` 하나를 공유)
-- 프리뷰 메시 = 그 메시 (관찰) — **MCP 로는 지정할 수 없다** (8장). 지정하지 않고 두고, 결과 보고에 그 사실을 적는다
+- **프리뷰 메시 = 그 애님 블루프린트의 메시** (지정, 2026-12-15) — Pants 의 애님 블루프린트는 `SK_…_Pants_…`, Shoes 는 `SK_…_Shoes_…`.
+  지정하지 않으면 스켈레톤의 기본 메시(세트가 스켈레톤 하나를 공유하면 전부 같은 메시)로 보이므로 **반드시 지정한다**
+  - 프리뷰 메시는 **만들 때만** 지정된다 — `create_anim_blueprint` 의 `preview_mesh` 인자 (8장). 만든 뒤에는 MCP 로 바꿀 수 없다
+  - 레이어가 든 애님 블루프린트(`create_anim_blueprint_from_template`)에는 지정할 수단이 없다. 그 메시가 스켈레톤의 기본 프리뷰 메시가
+    아니면 **쓰기 전에 알리고**, 만든 뒤 결과 보고에 "프리뷰 메시를 손으로 지정해야 하는 에셋" 으로 적는다
+  - 지정 결과는 저장 뒤 에셋 레지스트리 태그 `PreviewSkeletalMesh` 로 확인한다 (`AssetTools.get_asset_tags`)
 - AnimGraph 의 첫 노드는 **Copy Pose From Mesh**, **Use Attached Parent = 체크** (지정)
   — **언제나** 이 노드를 먼저 만들고 체인의 맨 앞에 잇는다. 메인 AnimGraph 에 입력 포즈(Input Pose) 노드는 만들지 않는다
   (기준 결과물 Top 은 Copy Pose 대신 입력 포즈가 이어져 있는데, 사용자가 시험 중인 상태라 따르지 않는다)
@@ -271,14 +276,14 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 단계 | 툴 | 판정 |
 |------|-----|------|
 | 에셋 찾기 · 폴더 생성 · 이름 변경 · 저장 | `AssetTools` (`find_assets` · `exists` · `create_folder` · `move` · `save_assets`) | `find_assets` · `exists` · `save_assets` **확인**. `create_folder` · `move` 는 미실행 |
-| **애님 블루프린트 생성** — 레이어가 필요 없는 메시 | `JunRecipeToolset``.create_anim_blueprint(folder_path, asset_name, skeleton)` | **쓰기 확인.** 컴파일 · 저장은 하지 않는다. 프리뷰 메시는 지정할 수 없다 |
+| **애님 블루프린트 생성** — 레이어가 필요 없는 메시 | `JunRecipeToolset.create_anim_blueprint(folder_path, asset_name, skeleton, preview_mesh)` — `preview_mesh` 에 그 메시를 넘긴다 (4.1) | **쓰기 확인** (`preview_mesh` 는 헤드리스 확인, MCP 로는 미실행). 컴파일 · 저장은 하지 않는다 |
 | AnimGraph 노드 생성 | `BlueprintTools.create_node` — `find_node_types` 가 AnimGraph 에서 아래 타입을 전부 돌려준다 | **쓰기 확인** (Copy Pose From Mesh · Control Rig · Pose Driver) |
 | 노드 속성 설정 | `ObjectTools.set_properties` — `get_properties` 로 노드의 `node` 구조체가 읽힌다 | **쓰기 확인** — 값은 `{"node": {…}}` 로 감싼 JSON 문자열. 쓴 뒤 다시 읽어 같음을 확인했다 |
 | 핀 연결 | `BlueprintTools.connect_pins` — `get_node_infos` 로 핀과 연결이 읽힌다 | **쓰기 확인** — 핀은 `get_node_infos` 가 돌려주는 `pin_id` 를 그대로 넘긴다 |
 | 빈 컨트롤릭 생성 + 메시 본 가져오기 | `ControlRigTools.create(path)` · `import_bones_from_asset(control_rig, skeletal_mesh)` | 툴 있음 (미실행) |
 | 피직스 에셋 생성 | `PhysicsAssetToolset.CreateFromMesh(meshPath, bAssignToMesh)` — 바디 자동 생성, 이름 `{메시}_PhysicsAsset` → `move` 로 이름 변경 | 툴 있음 (미실행). 바디 0개로 만드는 툴은 없다 — `RemoveBody` 로 지워야 한다 **[Q11]** |
 | 컴파일 | `BlueprintTools.compile_blueprint` (엔진 기본) | **쓰기 확인** — 오류가 없으면 `returnValue` 가 `null` 이고, 오류가 있으면 호출이 실패한다 |
-| **애님 블루프린트 생성** — RBF · 카와이 대상인 메시 (레이어 포함) | `JunRecipeToolset``.create_anim_blueprint_from_template(folder_path, asset_name, skeleton, layers)` — `layers` 는 `["RBF"]` · `["KWI"]` · `["RBF", "KWI"]` 중 그 메시에 필요한 것 | **쓰기 확인** (`["RBF"]`). 레이어를 새로 만드는 엔진 함수는 없어서(`add_function_graph` 는 일반 함수 그래프), 빈 레이어가 든 템플릿을 복제하고 스켈레톤을 바꾼다. 남긴 레이어 안에는 입력 포즈(`InPose_RBF` · `InPose_KWI`)와 출력 노드가 있고 **서로 이어져 있지 않다** |
+| **애님 블루프린트 생성** — RBF · 카와이 대상인 메시 (레이어 포함) | `JunRecipeToolset``.create_anim_blueprint_from_template(folder_path, asset_name, skeleton, layers)` — `layers` 는 `["RBF"]` · `["KWI"]` · `["RBF", "KWI"]` 중 그 메시에 필요한 것 | **쓰기 확인** (`["RBF"]`). 레이어를 새로 만드는 엔진 함수는 없어서(`add_function_graph` 는 일반 함수 그래프), 빈 레이어가 든 템플릿을 복제하고 스켈레톤을 바꾼다. 남긴 레이어 안에는 입력 포즈(`InPose_RBF` · `InPose_KWI`)와 출력 노드가 있고 **서로 이어져 있지 않다**. **프리뷰 메시는 지정할 수 없다** — 스켈레톤의 기본 메시로 보인다 (4.1) |
 | **RBF 노드 복사** | 복사 툴 없음. Pose Driver 노드를 `create_node` 로 만들고 원본 노드의 `node` 속성을 읽어 그대로 쓰는 방법 | **쓰기 확인** — 원본의 `node` 속성에서 `sourcePose` 만 빼고 그대로 쓰면 `poseTargets` 까지 전부 같게 옮겨진다 |
 
 **AnimGraph 노드 타입 ID** (관찰 — `find_node_types`)
@@ -319,7 +324,7 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 **호출 순서** (2026-12-15 SIN Set011 실행에서 쓴 그대로)
 
 1. 점검: `list_toolsets` 에 `JunRecipeToolset` · `exists` 로 대상 메시 / 만들 에셋 / 원본 · `find_assets(folder, "Twist", recursive=false)` · 원본의 `list_graphs` 에 `RBF`
-2. 생성: 레이어가 없으면 `create_anim_blueprint`, 있으면 `create_anim_blueprint_from_template(layers=[…])`
+2. 생성: 레이어가 없으면 `create_anim_blueprint(…, preview_mesh=그 메시)`, 있으면 `create_anim_blueprint_from_template(layers=[…])`
 3. 메인 AnimGraph: `create_node` 로 Copy Pose From Mesh → Control Rig → (레이어 노드) 를 만들고 `set_properties` 로
    `bUseAttachedParent` · `controlRigAssetReference.blueprintRigClass` 를 쓴 뒤, `get_node_infos` 의 `pin_id` 로 앞에서부터 `connect_pins`
    - 입력 핀 이름: Control Rig = `Source`, Output Pose = `Result`, Pose Driver = `SourcePose`. 레이어 노드는 만들면 `layer` 가 이미 들어 있다
@@ -344,3 +349,4 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 2026-12-15 | 사용자 답변 반영 — 대상 칸의 `없음` 은 대상 없음. `JP__Test` 쓰기 시험 결과로 8장 판정 갱신 — 애님 블루프린트 생성 · 노드 생성 · 속성 쓰기 · 핀 연결 · 컴파일 · Pose Driver 복사는 됨, **애니메이션 레이어 생성은 툴이 없음** |
 | 2026-12-15 | JUN 플러그인에 `JunRecipeToolset`(A00550) 추가 — 8장의 생성 · 컴파일 툴을 JUN 툴 · 엔진 기본 툴로 교체, 레이어는 템플릿 복제 툴로 만든다. 프리뷰 메시는 MCP 로 지정할 수 없음을 4.1 에 적음 |
 | 2026-12-15 | **첫 실행** — SIN Set011 V001 (트위스트 3 · RBF 1). 8장에 실제 호출 순서와 핀 이름을 적음. 사용자 답변 반영 — 버전 `1` = `v001`. 템플릿 레이어는 입력과 출력이 이어져 있지 않음(정정) |
+| 2026-12-15 | 사용자 피드백 — 애님 블루프린트마다 **자기 메시를 프리뷰 메시로** 지정한다 (첫 실행에서 셋 다 Top 으로 보였다). 4.1 · 8장에 `preview_mesh` 인자와, 레이어가 든 에셋에는 지정할 수 없다는 한계를 적음 |
