@@ -143,7 +143,7 @@ RBF 세팅 - 상의
 세팅 대상 여부와 관계없이 **대상 폴더의 모든 `SK_`** 에 대해 만든다.
 
 - 대상 스켈레톤 = 그 메시의 스켈레톤 (관찰: Set010 은 세 메시가 `SKEL_MANU_CH_CHN_Set010_v001` 하나를 공유)
-- 프리뷰 메시 = 그 메시 (관찰)
+- 프리뷰 메시 = 그 메시 (관찰) — **MCP 로는 지정할 수 없다** (8장). 지정하지 않고 두고, 결과 보고에 그 사실을 적는다
 - AnimGraph 의 첫 노드는 **Copy Pose From Mesh**, **Use Attached Parent = 체크** (지정)
   — **언제나** 이 노드를 먼저 만들고 체인의 맨 앞에 잇는다. 메인 AnimGraph 에 입력 포즈(Input Pose) 노드는 만들지 않는다
   (기준 결과물 Top 은 Copy Pose 대신 입력 포즈가 이어져 있는데, 사용자가 시험 중인 상태라 따르지 않는다)
@@ -254,14 +254,14 @@ RIG_A000010 디네이블 리깅 셋업 — CHN Set010 V001
 - 새 컨트롤릭 · 피직스 에셋의 **내용** 작성 (빈 상태로 만들기만 한다)
 - 메시의 Post Process Anim Blueprint 지정, 캐릭터 블루프린트(`BP_MANU_CH_{아바타}`) · 데이터 에셋(`DA_`)에 새 애님 블루프린트 연결 **[Q13]**
 
-## 8. 실행 수단 — 레이어 생성만 빠져 있다
+## 8. 실행 수단 — JUN 플러그인의 툴셋으로 레이어까지 만든다
 
 Unreal MCP (`unreal-mcp`, `http://127.0.0.1:8000/mcp`) 로 실행한다. 연결 절차는 `MANUProject/Docs/Development/VFX_MCPWorkflow.md` 1~2장.
 MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 
 **이 레시피는 KawaiiPhysics 플러그인 없이도 실행되어야 한다 (지정, 2026-12-15).** 레시피는 Kawaii Physics 노드를 만들지 않으므로(7장)
 실행 수단도 그 플러그인의 툴에 기대지 않는다. 엔진 기본 툴셋과 JUN 플러그인의 툴만 쓴다.
-아래 표에서 `KawaiiPhysicsToolset` 으로 적힌 것은 2026-12-15 시험 때 빌려 쓴 것이고, **JUN 툴셋으로 옮길 대상**이다.
+2026-12-15 시험 때 빌려 쓴 `KawaiiPhysicsToolset` 의 툴(생성 · 컴파일)은 JUN 플러그인의 툴셋 `JunRecipeToolset` 과 엔진 기본 툴로 바꿨다.
 경로와 이름 규칙(3장)은 MANU 프로젝트의 것을 그대로 둔다 (지정).
 
 2026-12-15 에 에디터(`MANU_JUN.uproject`)에 붙어 확인한 결과다. 읽기 전용 호출로 먼저 확인했고, 같은 날
@@ -271,14 +271,14 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 단계 | 툴 | 판정 |
 |------|-----|------|
 | 에셋 찾기 · 폴더 생성 · 이름 변경 · 저장 | `AssetTools` (`find_assets` · `exists` · `create_folder` · `move` · `save_assets`) | 읽기 호출 확인. 쓰기는 미실행 |
-| **애님 블루프린트 생성** (스켈레톤 지정) | `KawaiiPhysicsToolset.create_anim_blueprint(folder_path, asset_name, skeleton)` | **쓰기 확인.** 프리뷰 메시를 지정하는 툴은 찾지 못했다. **KawaiiPhysics 의 툴이라 그대로 쓰지 않는다** — 안에서 하는 일은 엔진의 `AnimBlueprintFactory` 에 스켈레톤을 넣어 에셋을 만드는 것뿐이라 JUN 툴셋에 같은 툴을 둔다. 엔진 기본 `BlueprintTools.create` 는 일반 블루프린트 팩토리를 써서 스켈레톤을 지정할 수 없다 |
+| **애님 블루프린트 생성** — 레이어가 필요 없는 메시 | `JunRecipeToolset``.create_anim_blueprint(folder_path, asset_name, skeleton)` | 헤드리스 확인 (2026-12-15). 컴파일 · 저장은 하지 않는다. 프리뷰 메시는 지정할 수 없다 |
 | AnimGraph 노드 생성 | `BlueprintTools.create_node` — `find_node_types` 가 AnimGraph 에서 아래 타입을 전부 돌려준다 | **쓰기 확인** (Copy Pose From Mesh · Control Rig · Pose Driver) |
 | 노드 속성 설정 | `ObjectTools.set_properties` — `get_properties` 로 노드의 `node` 구조체가 읽힌다 | **쓰기 확인** — 값은 `{"node": {…}}` 로 감싼 JSON 문자열. 쓴 뒤 다시 읽어 같음을 확인했다 |
 | 핀 연결 | `BlueprintTools.connect_pins` — `get_node_infos` 로 핀과 연결이 읽힌다 | **쓰기 확인** — 핀은 `get_node_infos` 가 돌려주는 `pin_id` 를 그대로 넘긴다 |
 | 빈 컨트롤릭 생성 + 메시 본 가져오기 | `ControlRigTools.create(path)` · `import_bones_from_asset(control_rig, skeletal_mesh)` | 툴 있음 (미실행) |
 | 피직스 에셋 생성 | `PhysicsAssetToolset.CreateFromMesh(meshPath, bAssignToMesh)` — 바디 자동 생성, 이름 `{메시}_PhysicsAsset` → `move` 로 이름 변경 | 툴 있음 (미실행). 바디 0개로 만드는 툴은 없다 — `RemoveBody` 로 지워야 한다 **[Q11]** |
-| 컴파일 | `BlueprintTools.compile_blueprint` (엔진 기본) | 시험에서는 `KawaiiPhysicsToolset.compile_anim_blueprint` 로 컴파일했다 (오류 없음). 엔진 기본 툴로 바꿔 쓴다 — 미실행 |
-| **애니메이션 레이어 생성** (`RBF` · `KWI`) | **없음.** `BlueprintTools.add_function_graph` 는 일반 함수 그래프를 만든다 (시험함 — 레이어가 아니다). 57개 툴셋 전체에 레이어를 만드는 툴이 없다 | **불가 — 유일하게 남은 빈칸** |
+| 컴파일 | `BlueprintTools.compile_blueprint` (엔진 기본) | 미실행. 템플릿 툴로 만든 것은 만들 때 한 번 컴파일되어 있다 — 노드를 넣은 뒤 다시 컴파일한다 |
+| **애님 블루프린트 생성** — RBF · 카와이 대상인 메시 (레이어 포함) | `JunRecipeToolset``.create_anim_blueprint_from_template(folder_path, asset_name, skeleton, layers)` — `layers` 는 `["RBF"]` · `["KWI"]` · `["RBF", "KWI"]` 중 그 메시에 필요한 것 | 헤드리스 확인 (2026-12-15). 레이어를 새로 만드는 엔진 함수는 없어서(`add_function_graph` 는 일반 함수 그래프), 빈 레이어가 든 템플릿을 복제하고 스켈레톤을 바꾼다. 남긴 레이어 안에는 입력 포즈(`InPose_RBF` · `InPose_KWI`)가 출력에 바로 이어져 있다 |
 | **RBF 노드 복사** | 복사 툴 없음. Pose Driver 노드를 `create_node` 로 만들고 원본 노드의 `node` 속성을 읽어 그대로 쓰는 방법 | **쓰기 확인** — 원본의 `node` 속성에서 `sourcePose` 만 빼고 그대로 쓰면 `poseTargets` 까지 전부 같게 옮겨진다 |
 
 **AnimGraph 노드 타입 ID** (관찰 — `find_node_types`)
@@ -309,11 +309,19 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 - `ProgrammaticToolset.execute_tool_script` 는 `json` · `datetime` · `re` · `time` · `copy` · `math` 만 허용한다. `unreal` 모듈은 쓸 수 없다
 - `CreateFromMesh` 는 `bAssignToMesh = false` 로 부른다 — 메시의 피직스 에셋 설정을 건드리지 않기 위해서다 (4.6)
 
-**판정: 애니메이션 레이어를 만드는 것만 안 된다. 나머지는 시험에서 됐다** (컨트롤릭 · 피직스 에셋 생성과 저장은 아직 불러 보지 않았다).
+**`JunRecipeToolset` (JUN 플러그인 `A00550_recipe_toolset`, UE 5.8+)**
 
-- 레이어가 필요 없는 메시(RBF · 카와이 대상이 아닌 메시)는 지금 실행할 수 있다
-- **RBF · 카와이 대상인 메시는 레이어를 만들 수단이 생길 때까지 실행하지 않는다.** 오더에 그런 메시가 있으면 쓰기 전에 알린다
-- 레이어를 만드는 방법의 후보는 `../docs/RIG_A000010_Review.md` D 장에 있다. 정해지면 이 장을 실제 호출 순서로 다시 쓴다
+- MCP 에서 보이는 이름은 `jun_tools.tools.A00550_recipe_toolset.toolset.JunRecipeToolset` 이다. 툴 설명은 JUN_UE 저장소의 `Docs/Tools/A00550_RecipeToolset.md`
+- **실행 전에 `list_toolsets` 로 이 툴셋이 있는지 확인한다.** 없으면 쓰지 않고 알린다 — JUN 플러그인이 없거나, 플러그인을 넣은 뒤 에디터를 재시작하지 않은 것이다
+- 두 툴 모두 같은 경로에 에셋이 있으면 만들지 않고 오류를 낸다 (5장의 "알리고 멈춘다" 와 같은 방향)
+- 레이어가 든 애님 블루프린트에서는 메인 AnimGraph 에 레이어 노드(`LinkedAnimLayers|{레이어}-LinkedAnimLayer`)를 만들 수 있다
+- RBF 레이어: 원본의 Pose Driver 를 레이어 안에 4.3 의 순서로 만들고, `InPose_RBF` 와 출력 사이의 연결을 끊고 그 사이에 잇는다
+
+**판정: 필요한 툴은 다 있다. 켜진 에디터에서 MCP 로 끝까지 불러 본 적은 아직 없다.**
+
+- `JunRecipeToolset` 의 두 툴은 KawaiiPhysics 가 없는 빈 프로젝트에서 헤드리스로 확인했다 (UE 5.8.4). MCP 를 거친 호출은 미실행
+- 레이어 **안**에 노드를 만들고 잇는 것, 레이어 노드를 메인 그래프에 만드는 것, 컨트롤릭 · 피직스 에셋 생성, 저장은 아직 불러 보지 않았다
+- 그래서 첫 오더는 한 단계씩 결과를 다시 읽어 확인하며 진행하고, 막히는 단계가 있으면 멈추고 알린다. 끝나면 이 장을 실제 호출 순서로 다시 쓴다
 
 ## 변경 기록
 
@@ -325,3 +333,4 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 2026-12-15 | 사용자 답변 반영 — Copy Pose From Mesh 는 언제나 먼저 만들고 잇는다. 기준 결과물 Top 의 입력 포즈는 시험 중인 상태 (Q16) |
 | 2026-12-15 | 사용자 지정 — KawaiiPhysics 플러그인 없이 실행되어야 한다. 그 플러그인의 툴(애님 블루프린트 생성 · 컴파일)은 JUN 툴셋 · 엔진 기본 툴로 바꾼다. 경로 · 이름 규칙은 MANU 프로젝트 것을 유지 |
 | 2026-12-15 | 사용자 답변 반영 — 대상 칸의 `없음` 은 대상 없음. `JP__Test` 쓰기 시험 결과로 8장 판정 갱신 — 애님 블루프린트 생성 · 노드 생성 · 속성 쓰기 · 핀 연결 · 컴파일 · Pose Driver 복사는 됨, **애니메이션 레이어 생성은 툴이 없음** |
+| 2026-12-15 | JUN 플러그인에 `JunRecipeToolset`(A00550) 추가 — 8장의 생성 · 컴파일 툴을 JUN 툴 · 엔진 기본 툴로 교체, 레이어는 템플릿 복제 툴로 만든다. 프리뷰 메시는 MCP 로 지정할 수 없음을 4.1 에 적음 |
