@@ -4,7 +4,7 @@
 |------|-----|
 | ID | `RIG_A000010` |
 | 별칭 | 디네이블 리깅 셋업 · 리깅 셋업 디네이블 · 디네이블 리깅 세팅 |
-| 상태 | 실행함 — 2026-12-15 첫 실행 (SIN Set011 V001: 트위스트 · RBF). 컨트롤릭 · 카와이 · 피직스 세팅은 아직 실행한 적 없다 (8장) |
+| 상태 | 실행함 — 2026-12-15 첫 실행 (SIN Set011 V001: 트위스트 · RBF, 같은 날 노드 코멘트 `Twist` · `RBF`). 컨트롤릭 · 카와이 · 피직스 세팅은 아직 실행한 적 없다 (8장) |
 | 호스트 | `C:\MANUSetup` (`/Game/` = `MANUProject/Content/`) |
 | 기준 결과물 | `/Game/MANU/Character/CHN/Set010/Rig/V001` (사용자가 손으로 만든 정답 예시) |
 | 확인 필요 항목 | `../docs/RIG_A000010_Review.md` — 본문의 **[Q번호]** 가 그 문서의 항목을 가리킨다 |
@@ -26,6 +26,7 @@ Copy Pose From Mesh ─▶ [트위스트] ─▶ [RBF] ─▶ [컨트롤릭 × n
 ```
 
 대괄호 구간은 그 세팅의 대상인 메시에만 들어간다. 대상이 아닌 구간은 건너뛰고 앞뒤를 바로 잇는다. 순서는 바뀌지 않는다.
+트위스트 · RBF · 카와이 노드 위에는 제목만 있는 코멘트(`Twist` · `RBF` · `KWI`)를 단다 (4.7).
 
 ## 2. 오더의 인자
 
@@ -216,7 +217,29 @@ RBF 다음에 **빈 Control Rig 노드**를 오더의 개수만큼 직렬로 잇
 - RigidBody 는 컴포넌트 공간 노드다. **Local To Component ─▶ RigidBody ─▶ Component To Local** 로 감싼다 (관찰: 기준 결과물 Top)
 - RigidBody 의 Simulation Space 는 `ComponentSpace` 다 (관찰)
 
-### 4.7 마무리 (지정)
+### 4.7 노드 코멘트 (지정, 2026-12-15)
+
+메인 AnimGraph 에 세팅의 노드를 만들면 **그 노드 위에 코멘트를 단다.** 코멘트 글자는 세팅마다 정해져 있다.
+
+| 세팅 | 코멘트를 다는 노드 (메인 AnimGraph) | 코멘트 글자 |
+|------|-------------------------------------|-------------|
+| 트위스트 | 트위스트 Control Rig 노드 | `Twist` |
+| RBF | `RBF` 레이어 노드 (Linked Anim Layer) | `RBF` |
+| 카와이 | `KWI` 레이어 노드 (Linked Anim Layer) | `KWI` |
+| 컨트롤릭 | — | 없음 (달지 않는다) |
+| 피직스에셋 | — | 없음 (달지 않는다) |
+
+- 코멘트는 **제목만 있고 내용은 없다** (지정) — 제목 줄만 보이는 코멘트 노드를 노드 위에 놓는다. 노드를 감싸지 않고, 코멘트 안에 든 노드도 없다
+- 코멘트의 자리와 크기 (가정): 왼쪽 끝 = 노드의 왼쪽 끝, 폭 = 노드의 폭, 높이 = 40(제목 줄), 코멘트 아래와 노드 위 사이 = 20.
+  `JunRecipeToolset.add_node_comment` 가 이 값으로 만든다 (8장). 색 · 글꼴은 에디터 기본값
+- 표에 없는 노드(Copy Pose From Mesh, Output Pose, 컨트롤릭 세팅의 Control Rig, Local To Component · RigidBody · Component To Local)와
+  레이어 그래프 안의 노드(Pose Driver, 입력 포즈)에는 달지 않는다
+- 노드의 **자리를 정한 뒤에** 단다. 코멘트는 노드를 따라 움직이지 않으므로, 노드를 옮겼으면 코멘트를 지우고 다시 단다
+- 같은 글자의 코멘트가 그 그래프에 이미 있으면 다시 달지 않는다 (`add_node_comment` 가 거부한다)
+- **이미 만든 애님 블루프린트에 코멘트만 달 때**: 메인 AnimGraph 의 노드를 읽어 표의 노드를 찾고(`find_nodes`), `list_graph_comments` 로 이미 있는 코멘트를 확인한 뒤
+  없는 것만 단다 → 컴파일 → 저장. 노드 · 연결은 건드리지 않는다
+
+### 4.8 마무리 (지정)
 
 1. 별도 지시가 없으면 마지막 노드를 **Output Pose** 에 잇는다
 2. 새 애님 블루프린트를 전부 컴파일하고, 오류가 있으면 보고에 적는다
@@ -244,7 +267,7 @@ RIG_A000010 디네이블 리깅 셋업 — CHN Set010 V001
   트위스트  /Game/MANU/Character/CHN/Basic/Rig/v006/Utility/CTR_MANU_CH_CHN_Basic_v006_Twist
   RBF       /Game/MANU/Character/CHN/Basic/Rig/v006/ABP_MANU_CH_CHN_Basic_v006 (레이어 RBF)
 
-컴파일 · 저장 결과, 건너뛴 것, 가정으로 처리한 것
+컴파일 · 저장 결과, 단 코멘트(에셋별 글자), 건너뛴 것, 가정으로 처리한 것
 ```
 
 ## 6. 예시 — 2.2 의 오더를 그대로 실행했을 때
@@ -254,6 +277,8 @@ RIG_A000010 디네이블 리깅 셋업 — CHN Set010 V001
 | `SK_..._Pants_v001` | Copy Pose ─▶ 트위스트 ─▶ Output | ABP |
 | `SK_..._Shoes_v001` | Copy Pose ─▶ 트위스트 ─▶ 컨트롤릭 ─▶ KWI ─▶ Output | ABP, CTR |
 | `SK_..._Top_v001` | Copy Pose ─▶ 트위스트 ─▶ RBF ─▶ 컨트롤릭 ─▶ RigidBody ─▶ Output | ABP, CTR, PHY |
+
+코멘트(4.7): Pants = `Twist` · Shoes = `Twist`, `KWI` · Top = `Twist`, `RBF`. 컨트롤릭 · RigidBody 노드에는 달지 않는다.
 
 ## 7. 이 레시피가 하지 않는 것
 
@@ -281,6 +306,7 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | **애님 블루프린트 생성** — 레이어가 필요 없는 메시 | `JunRecipeToolset.create_anim_blueprint(folder_path, asset_name, skeleton, preview_mesh)` — `preview_mesh` 에 그 메시를 넘긴다 (4.1) | **쓰기 확인** (`preview_mesh` 포함 — 2026-12-15 SIN Set011 Pants · Shoes, 저장 뒤 태그 `PreviewSkeletalMesh` 가 그 메시). 컴파일 · 저장은 하지 않는다 |
 | AnimGraph 노드 생성 | `BlueprintTools.create_node` — `find_node_types` 가 AnimGraph 에서 아래 타입을 전부 돌려준다 | **쓰기 확인** (Copy Pose From Mesh · Control Rig · Pose Driver) |
 | 노드 속성 설정 | `ObjectTools.set_properties` — `get_properties` 로 노드의 `node` 구조체가 읽힌다 | **쓰기 확인** — 값은 `{"node": {…}}` 로 감싼 JSON 문자열. 쓴 뒤 다시 읽어 같음을 확인했다 |
+| **노드 코멘트** (4.7) | `JunRecipeToolset.add_node_comment(node, text)` — 노드 위에 제목만 있는 코멘트. 확인은 `list_graph_comments(graph)`, 지울 때는 `remove_graph_comment(graph, text)` | **쓰기 확인** (2026-12-15 SIN Set011 — `Twist` 3개 · `RBF` 1개, 컴파일 · 저장 뒤 `list_graph_comments` 로 다시 읽음). 엔진 기본 `BlueprintTools` 에는 코멘트 툴이 없고, 코멘트는 `find_nodes` · `delete_node` · `get_properties` 로 보이지 않는다. 코멘트의 위치는 다시 읽을 수 없다 (툴이 노드 위치에서 계산해 놓는다) |
 | 핀 연결 | `BlueprintTools.connect_pins` — `get_node_infos` 로 핀과 연결이 읽힌다 | **쓰기 확인** — 핀은 `get_node_infos` 가 돌려주는 `pin_id` 를 그대로 넘긴다 |
 | 빈 컨트롤릭 생성 + 메시 본 가져오기 | `ControlRigTools.create(path)` · `import_bones_from_asset(control_rig, skeletal_mesh)` | 툴 있음 (미실행) |
 | 피직스 에셋 생성 | `PhysicsAssetToolset.CreateFromMesh(meshPath, bAssignToMesh)` — 바디 자동 생성, 이름 `{메시}_PhysicsAsset` → `move` 로 이름 변경 | 툴 있음 (미실행). 바디 0개로 만드는 툴은 없다 — `RemoveBody` 로 지워야 한다 **[Q11]** |
@@ -298,7 +324,7 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | Local To Component / Component To Local | `Animation\|ConvertSpaces\|LocalToComponent` · `Animation\|ConvertSpaces\|ComponentToLocal` |
 | Pose Driver | `Animation\|Poses\|PoseDriver` |
 | 레이어의 입력 포즈 | `Animation\|LinkedAnimGraphs\|InputPose` |
-| 레이어 노드 (Linked Anim Layer) | `LinkedAnimLayers\|{레이어 이름}-LinkedAnimLayer` — 그 블루프린트에 레이어가 **이미 있을 때만** 나온다 |
+| 레이어 노드 (Linked Anim Layer) | `LinkedAnimLayers\|{레이어 이름}-LinkedAnimLayer` — 그 블루프린트에 레이어가 **이미 있을 때만** 나온다. 만든 뒤 `get_node_infos` 가 돌려주는 `type_id` 는 `Animation\|LinkedAnimGraphs\|{레이어 이름}` 이다 (4.7 에서 코멘트를 달 노드를 찾을 때 이 값으로 본다) |
 
 **노드 속성 이름** (관찰 — `get_properties(instance=노드, properties=["node"])`)
 
@@ -320,7 +346,9 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 
 - MCP 에서 보이는 이름은 `jun_tools.tools.A00550_recipe_toolset.toolset.JunRecipeToolset` 이다. 툴 설명은 JUN_UE 저장소의 `Docs/Tools/A00550_RecipeToolset.md`
 - **실행 전에 `list_toolsets` 로 이 툴셋이 있는지 확인한다.** 없으면 쓰지 않고 알린다 — JUN 플러그인이 없거나, 플러그인을 넣은 뒤 에디터를 재시작하지 않은 것이다
-- 두 툴 모두 같은 경로에 에셋이 있으면 만들지 않고 오류를 낸다 (5장의 "알리고 멈춘다" 와 같은 방향)
+- 생성 툴 둘은 같은 경로에 에셋이 있으면 만들지 않고 오류를 낸다 (5장의 "알리고 멈춘다" 와 같은 방향)
+- 코멘트 툴 셋(`add_node_comment` · `list_graph_comments` · `remove_graph_comment`)은 툴셋 v01.02(플러그인 v01.21)부터 있다. `describe_toolset` 에 보이지 않으면
+  플러그인이 옛 버전이거나, 받은 뒤 에디터를 재시작하지 않은 것이다 — 쓰지 않고 알린다
 - 레이어가 든 애님 블루프린트에서는 메인 AnimGraph 에 레이어 노드(`LinkedAnimLayers|{레이어}-LinkedAnimLayer`)를 만들 수 있다
 
 **호출 순서** (2026-12-15 SIN Set011 실행에서 쓴 그대로)
@@ -332,11 +360,16 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
    - 입력 핀 이름: Control Rig = `Source`, Output Pose = `Result`, Pose Driver = `SourcePose`. 레이어 노드는 만들면 `layer` 가 이미 들어 있다
 4. RBF 레이어: 원본 레이어의 Pose Driver 마다 `get_properties(["node"])` → `sourcePose` 를 뺀 나머지를 새 Pose Driver 에 `set_properties`
    → 다시 읽어 원본과 같은지 비교 → `InPose_RBF` ─▶ 4.3 의 순서 ─▶ Output Pose 로 `connect_pins`
-5. `compile_blueprint` → 그래프를 다시 읽어 연결 확인 → `save_assets([새 에셋 경로…])`
+5. 코멘트(4.7): 메인 AnimGraph 의 `get_node_infos` 에서 `type_id` 가 `Misc.|ControlRig`(트위스트) · `Animation|LinkedAnimGraphs|RBF` · `…|KWI` 인 노드마다
+   `add_node_comment(node, 글자)` — 먼저 `list_graph_comments` 로 이미 있는 글자는 건너뛴다. 컨트롤릭 세팅이 든 메시는 Control Rig 노드가 여럿이므로
+   **Copy Pose From Mesh 바로 다음에 이어진 Control Rig** 만 트위스트다
+6. `compile_blueprint` → 그래프를 다시 읽어 연결 · 코멘트(`list_graph_comments`) 확인 → `save_assets([새 에셋 경로…])`
+
+2026-12-15 에 SIN Set011 의 이미 만든 세 애님 블루프린트에는 5 → 6 만 실행했다 (4.7 의 "코멘트만 달 때"). 코멘트를 단 뒤 노드의 종류와 위치가 그대로임을 다시 읽어 확인했다.
 
 **판정: 트위스트 · RBF 구성은 끝까지 실행했다 (2026-12-15, SIN Set011 — 생성 · 노드 · 레이어 · 컴파일 · 저장).**
 
-- 아직 불러 보지 않은 것: 컨트롤릭 생성(`ControlRigTools`), 피직스 에셋 생성(`PhysicsAssetToolset`), `create_folder` · `move`, `KWI` 레이어, RigidBody 노드
+- 아직 불러 보지 않은 것: 컨트롤릭 생성(`ControlRigTools`), 피직스 에셋 생성(`PhysicsAssetToolset`), `create_folder` · `move`, `KWI` 레이어(와 그 코멘트 `KWI`), RigidBody 노드
 - 그 세팅이 든 첫 오더는 그 단계에서 결과를 다시 읽어 확인하며 진행하고, 막히면 멈추고 알린다. 끝나면 위 호출 순서에 더한다
 
 ## 변경 기록
@@ -353,3 +386,4 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 2026-12-15 | **첫 실행** — SIN Set011 V001 (트위스트 3 · RBF 1). 8장에 실제 호출 순서와 핀 이름을 적음. 사용자 답변 반영 — 버전 `1` = `v001`. 템플릿 레이어는 입력과 출력이 이어져 있지 않음(정정) |
 | 2026-12-15 | 사용자 피드백 — 애님 블루프린트마다 **자기 메시를 프리뷰 메시로** 지정한다 (첫 실행에서 셋 다 Top 으로 보였다). 4.1 · 8장에 `preview_mesh` 인자와, 레이어가 든 에셋에는 지정할 수 없다는 한계를 적음 |
 | 2026-12-15 | SIN Set011 의 Pants · Shoes 애님 블루프린트를 `preview_mesh` 를 넘겨 다시 만듦 (지우고 재생성, 노드 구성은 같음). MCP 로 `preview_mesh` 쓰기 확인 — 8장 판정 갱신, 4.1 에 이미 만든 에셋을 바로잡는 방법 추가. Top 은 레이어가 있어 지정하지 못했고 스켈레톤의 기본 메시(Top)로 보인다 |
+| 2026-12-15 | 사용자 지정 — 세팅의 노드 **위에 제목만 있는 코멘트**를 단다: 트위스트 `Twist` · RBF `RBF` · 카와이 `KWI`, 컨트롤릭 · 피직스에셋은 없음. 4.7 신설(마무리는 4.8 로), 8장에 `add_node_comment` 등 코멘트 툴과 호출 순서를 더함. 코멘트의 자리 · 크기(노드 폭 × 40, 간격 20)는 가정. SIN Set011 의 세 애님 블루프린트에 코멘트를 달았다 — Pants · Shoes `Twist`, Top `Twist` · `RBF` (컴파일 · 저장) |
