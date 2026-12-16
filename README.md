@@ -22,12 +22,19 @@
 ├── README.md            이 문서 (진입점)
 ├── recipes\             레시피 정본 — 레시피 1개 = 문서 1개
 │   ├── INDEX.md         ID ↔ 별칭 ↔ 문서 등록부
-│   └── RIG_A000010__DnableRigSetup.md
+│   ├── RIG_A000010__DnableRigSetup.md
+│   └── RIG_A000020__DnableRigAudit.md
 ├── templates\           오더 엑셀의 빈 양식 — 복사해서 호스트의 대상 폴더에 놓고 채운다
 │   └── RIG_A000010_Order.xlsx
+├── scripts\             레시피가 실행 수단으로 쓰는 스크립트 — 이름은 레시피 ID 로 시작한다
+│   └── RIG_A000020_audit.py
 ├── memory\              이 작업 공간 전용 기억 (MEMORY.md = 색인)
-└── docs\                개념 설명 · 검토 기록 등 레시피 이외의 문서
+├── docs\                개념 설명 · 검토 기록 등 레시피 이외의 문서
+└── local.md             (있다면) 그 PC 에서만 맞는 값 — git 제외. 예: "모든 아바타" 가 가리키는 목록
 ```
+
+`local.md` 는 PC 마다 다를 수 있는 값을 두는 곳이라 git 으로 전달되지 않는다. 레시피가 이 파일의 값을 찾는데 파일이나 항목이 없으면,
+추측하지 않고 사용자에게 묻고 답을 이 파일에 적는다.
 
 ## 용어
 
