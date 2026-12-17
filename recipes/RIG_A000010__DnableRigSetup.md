@@ -4,7 +4,7 @@
 |------|-----|
 | ID | `RIG_A000010` |
 | 별칭 | 디네이블 리깅 셋업 · 리깅 셋업 디네이블 · 디네이블 리깅 세팅 |
-| 상태 | 실행함 — 2026-12-15 첫 실행 (SIN Set011 V001: 트위스트 · RBF, 같은 날 노드 코멘트 `Twist` · `RBF`), 같은 날 TBM Set011 V001 (같은 구성), 2026-12-16 LUN Set011 V001 (같은 구성). 컨트롤릭 · 카와이 · 피직스 세팅은 아직 실행한 적 없다 (8장) |
+| 상태 | 실행함 — 2026-12-15 첫 실행 (SIN Set011 V001: 트위스트 · RBF, 같은 날 노드 코멘트 `Twist` · `RBF`), 같은 날 TBM Set011 V001 (같은 구성), 2026-12-16 LUN Set011 V001 (같은 구성), 2026-12-17 CHN Set011 V001 (같은 구성). 컨트롤릭 · 카와이 · 피직스 세팅은 아직 실행한 적 없다 (8장) |
 | 호스트 | `C:\MANUSetup` (`/Game/` = `MANUProject/Content/`) |
 | 기준 결과물 | `/Game/MANU/Character/CHN/Set010/Rig/V001` (사용자가 손으로 만든 정답 예시) |
 | 확인 필요 항목 | `../docs/RIG_A000010_Review.md` — 본문의 **[Q번호]** 가 그 문서의 항목을 가리킨다 |
@@ -363,6 +363,8 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 3. 메인 AnimGraph: `create_node` 로 Copy Pose From Mesh → Control Rig → (레이어 노드) 를 만들고 `set_properties` 로
    `bUseAttachedParent` · `controlRigAssetReference.blueprintRigClass` 를 쓴 뒤, `get_node_infos` 의 `pin_id` 로 앞에서부터 `connect_pins`
    - 입력 핀 이름: Control Rig = `Source`, Output Pose = `Result`, Pose Driver = `SourcePose`. 레이어 노드는 만들면 `layer` 가 이미 들어 있다
+   - 툴에 넘기는 에셋 · 그래프 · 노드 참조(`refPath`)는 `{패키지 경로}.{에셋 이름}` 꼴의 전체 오브젝트 경로다. 패키지 경로만 넘기면 `not a valid object path` 로 거부된다
+     (`AssetTools` 의 `exists` · `find_assets` · `save_assets` · `get_asset_tags` 는 패키지 경로를 받는다)
 4. RBF 레이어: 원본 레이어의 Pose Driver 마다 `get_properties(["node"])` → `sourcePose` 를 뺀 나머지를 새 Pose Driver 에 `set_properties`
    → 다시 읽어 원본과 같은지 비교 → `InPose_RBF` ─▶ 4.3 의 순서 ─▶ Output Pose 로 `connect_pins`
 5. 코멘트(4.7): 메인 AnimGraph 의 `get_node_infos` 에서 `type_id` 가 `Misc.|ControlRig`(트위스트) · `Animation|LinkedAnimGraphs|RBF` · `…|KWI` 인 노드마다
@@ -405,3 +407,4 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 2026-12-15 | **TBM Set011 V001 실행** (사용자가 메시를 옮긴 뒤) — 트위스트 3 · RBF 1, 코멘트 Pants · Shoes `Twist`, Top `Twist` · `RBF`, 컴파일 · 저장. 8장의 호출 순서 그대로였고 새로 막힌 것은 없다. 사용자 답변 반영 — 오더 폴더 이름은 `JP__Order` 가 맞다 (2.3) |
 | 2026-12-16 | 사용자 지정 — 대상 칸의 `업음` 은 `없음` 의 오타로 읽고, 오더 엑셀의 그 칸을 `없음` 으로 고친다 (2.3) |
 | 2026-12-16 | **LUN Set011 V001 실행** — 트위스트 3 · RBF 1, 코멘트 Pants · Shoes `Twist`, Top `Twist` · `RBF`, 컴파일 · 저장. 첫 시도는 Shoes 연결 도중 PC 가 꺼져 저장된 것이 없었고, 에디터를 다시 켠 뒤 처음부터 다시 실행했다. 8장에 도중에 꺼졌을 때의 확인 · 재개 방법을 적음 |
+| 2026-12-17 | **CHN Set011 V001 실행** (엑셀 오더 — 세트 `11`, 트위스트 `상의, 하의, 신발`, RBF `상의`, 나머지 `없음`) — 트위스트 3 · RBF 1, 코멘트 Pants · Shoes `Twist`, Top `Twist` · `RBF`, 메시마다 컴파일 · 저장. 8장의 호출 순서 그대로였고 새로 막힌 것은 없다. 세션에 `unreal-mcp` 툴이 붙어 있지 않아 JSON-RPC 를 직접 보내 실행했다 (8장). 세 메시가 공유하는 스켈레톤의 이름은 `SKEL_MANU_CH_CHN_Set011_Top_v001` 이고 기본 프리뷰 메시가 Top 이다 |
