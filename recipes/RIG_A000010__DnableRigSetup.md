@@ -4,7 +4,7 @@
 |------|-----|
 | ID | `RIG_A000010` |
 | 별칭 | 디네이블 리깅 셋업 · 리깅 셋업 디네이블 · 디네이블 리깅 세팅 |
-| 상태 | 실행함 — 2026-12-15 첫 실행 (SIN Set011 V001: 트위스트 · RBF, 같은 날 노드 코멘트 `Twist` · `RBF`), 같은 날 TBM Set011 V001 (같은 구성), 2026-12-16 LUN Set011 V001 (같은 구성), 2026-12-17 CHN Set011 V001 (같은 구성). 컨트롤릭 · 카와이 · 피직스 세팅과 메시의 피직스 에셋 이름 바꾸기(4.1.1, 2026-12-17 추가)는 아직 실행한 적 없다 (8장) |
+| 상태 | 실행함 — 2026-12-15 첫 실행 (SIN Set011 V001: 트위스트 · RBF, 같은 날 노드 코멘트 `Twist` · `RBF`), 같은 날 TBM Set011 V001 (같은 구성), 2026-12-16 LUN Set011 V001 (같은 구성), 2026-12-17 CHN Set011 V001 (같은 구성). 같은 날 DHA Set011 V001 (같은 구성 + 메시의 피직스 에셋 이름 바꾸기 4.1.1 첫 실행). 컨트롤릭 · 카와이 · 피직스 세팅은 아직 실행한 적 없다 (8장) |
 | 호스트 | `C:\MANUSetup` (`/Game/` = `MANUProject/Content/`) |
 | 기준 결과물 | `/Game/MANU/Character/CHN/Set010/Rig/V001` (사용자가 손으로 만든 정답 예시) |
 | 확인 필요 항목 | `../docs/RIG_A000010_Review.md` — 본문의 **[Q번호]** 가 그 문서의 항목을 가리킨다 |
@@ -196,7 +196,8 @@ RBF 세팅 - 상의
 - 피직스 에셋 하나가 **여러 메시에 적용되어 있다** — 어느 메시의 이름을 따를지 정해지지 않았다 (가정) **[Q17]**
 
 이름을 바꾸면 호스트의 작업 폴더에서는 `.uasset` 파일 하나가 사라지고 다른 이름으로 생긴다. 호스트의 버전 관리(SVN)에는 손대지 않는다 (4.8).
-이름을 바꾼 자리에 리디렉터가 남는지와 그 처리는 첫 실행에서 확인한다 **[Q18]**.
+이름을 바꾼 자리에 **리디렉터는 남지 않았다** (관찰, 2026-12-17 DHA Set011 — 옛 이름은 `exists` 가 거짓이고 `.uasset` 파일도 없다. 메시의 참조는 `move` 가 함께 고쳤다).
+참조하는 에셋이 메시 하나뿐일 때의 결과다. 다른 에셋도 참조하고 있으면 바꾼 뒤 옛 이름이 남았는지 다시 확인하고, 남았으면 지우지 않고 알린다.
 
 ### 4.2 트위스트 세팅 (지정)
 
@@ -352,7 +353,7 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 |------|-----|------|
 | 에셋 찾기 · 폴더 생성 · 이름 변경 · 저장 | `AssetTools` (`find_assets` · `exists` · `create_folder` · `move` · `save_assets`) | `find_assets` · `exists` · `save_assets` **확인**. `create_folder` · `move` 는 미실행 |
 | **애님 블루프린트 생성** — 레이어가 필요 없는 메시 | `JunRecipeToolset.create_anim_blueprint(folder_path, asset_name, skeleton, preview_mesh)` — `preview_mesh` 에 그 메시를 넘긴다 (4.1) | **쓰기 확인** (`preview_mesh` 포함 — 2026-12-15 SIN Set011 Pants · Shoes, 저장 뒤 태그 `PreviewSkeletalMesh` 가 그 메시). 컴파일 · 저장은 하지 않는다 |
-| **메시의 피직스 에셋 이름 바꾸기** (4.1.1) | 읽기: `ObjectTools.get_properties` 로 메시의 피직스 에셋 속성 · 바꾸기: `AssetTools.move` (같은 폴더, 새 이름) · 확인: 메시 속성 다시 읽기 + `exists` | **미실행** — 속성 이름과 `move` 의 동작(참조 갱신 · 리디렉터)은 에디터에 붙어 확인한 적이 없다 **[Q18]** |
+| **메시의 피직스 에셋 이름 바꾸기** (4.1.1) | 읽기: `SkeletalMeshTools.get_physics_asset(mesh)` · 참조 확인: `AssetTools.get_referencers` · 바꾸기: `AssetTools.move(path, new_path)` (같은 폴더, 새 이름 — 둘 다 패키지 경로) · 확인: `get_physics_asset` 다시 읽기 + 옛 이름 · 새 이름 `exists` · 저장: `save_assets([새 피직스 에셋, 메시])` | **쓰기 확인** (2026-12-17 DHA Set011 — 셋). `move` 가 메시의 참조를 새 이름으로 고치고, 옛 이름에는 리디렉터가 남지 않았다. 메시도 함께 저장해야 참조가 디스크에 남는다 |
 | AnimGraph 노드 생성 | `BlueprintTools.create_node` — `find_node_types` 가 AnimGraph 에서 아래 타입을 전부 돌려준다 | **쓰기 확인** (Copy Pose From Mesh · Control Rig · Pose Driver) |
 | 노드 속성 설정 | `ObjectTools.set_properties` — `get_properties` 로 노드의 `node` 구조체가 읽힌다 | **쓰기 확인** — 값은 `{"node": {…}}` 로 감싼 JSON 문자열. 쓴 뒤 다시 읽어 같음을 확인했다 |
 | **노드 코멘트** (4.7) | `JunRecipeToolset.add_node_comment(node, text)` — 노드 위에 제목만 있는 코멘트. 확인은 `list_graph_comments(graph)`, 지울 때는 `remove_graph_comment(graph, text)` | **쓰기 확인** (2026-12-15 SIN Set011 — `Twist` 3개 · `RBF` 1개, 컴파일 · 저장 뒤 `list_graph_comments` 로 다시 읽음). 엔진 기본 `BlueprintTools` 에는 코멘트 툴이 없고, 코멘트는 `find_nodes` · `delete_node` · `get_properties` 로 보이지 않는다. 코멘트의 위치는 다시 읽을 수 없다 (툴이 노드 위치에서 계산해 놓는다) |
@@ -403,6 +404,9 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 **호출 순서** (2026-12-15 SIN Set011 실행에서 쓴 그대로)
 
 1. 점검: `list_toolsets` 에 `JunRecipeToolset` · `exists` 로 대상 메시 / 만들 에셋 / 원본 · `find_assets(folder, "Twist", recursive=false)` · 원본의 `list_graphs` 에 `RBF`
+   · 메시마다 `get_physics_asset` 과 그 에셋의 `get_referencers`, 바꿀 이름의 `exists` (4.1.1)
+   - Git Bash 에서 스크립트 인자로 `/Game/…` 경로를 넘기면 `C:/Program Files/Git/Game/…` 으로 바뀐다. `MSYS_NO_PATHCONV=1` 을 붙이거나 경로를 스크립트 안에 둔다
+1a. 피직스 에셋 이름 (4.1.1): 메시마다 `move(옛 경로, 새 경로)` → `exists` · `get_physics_asset` 로 확인 → `save_assets([새 피직스 에셋, 메시])`
 2. 생성: 레이어가 없으면 `create_anim_blueprint(…, preview_mesh=그 메시)`, 있으면 `create_anim_blueprint_from_template(layers=[…])`
 3. 메인 AnimGraph: `create_node` 로 Copy Pose From Mesh → Control Rig → (레이어 노드) 를 만들고 `set_properties` 로
    `bUseAttachedParent` · `controlRigAssetReference.blueprintRigClass` 를 쓴 뒤, `get_node_infos` 의 `pin_id` 로 앞에서부터 `connect_pins`
@@ -429,8 +433,8 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 
 **판정: 트위스트 · RBF 구성은 끝까지 실행했다 (2026-12-15, SIN Set011 — 생성 · 노드 · 레이어 · 컴파일 · 저장).**
 
-- 아직 불러 보지 않은 것: **메시의 피직스 에셋 이름 바꾸기(4.1.1 — 메시의 피직스 에셋 속성 읽기 · `move`)**, 컨트롤릭 생성(`ControlRigTools`), 피직스 에셋 생성(`PhysicsAssetToolset`), `create_folder`, `KWI` 레이어(와 그 코멘트 `KWI`), RigidBody 노드
-- 4.1.1 은 호출 순서의 1(점검 — 읽기)과 2(생성) 사이에 들어간다. 첫 실행에서 실제로 쓴 호출을 위 순서에 더한다
+- 아직 불러 보지 않은 것: 컨트롤릭 생성(`ControlRigTools`), 피직스 에셋 생성(`PhysicsAssetToolset`), `create_folder`, `KWI` 레이어(와 그 코멘트 `KWI`), RigidBody 노드
+- 스켈레톤의 기본 프리뷰 메시는 `ObjectTools.get_properties(…, ["previewSkeletalMesh"])` 로 읽히지 않는다 (2026-12-17). 레이어가 든 애님 블루프린트의 프리뷰 메시(4.1)는 에디터에서 눈으로 확인한다
 - 그 세팅이 든 첫 오더는 그 단계에서 결과를 다시 읽어 확인하며 진행하고, 막히면 멈추고 알린다. 끝나면 위 호출 순서에 더한다
 
 ## 변경 기록
@@ -454,3 +458,4 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 2026-12-16 | **LUN Set011 V001 실행** — 트위스트 3 · RBF 1, 코멘트 Pants · Shoes `Twist`, Top `Twist` · `RBF`, 컴파일 · 저장. 첫 시도는 Shoes 연결 도중 PC 가 꺼져 저장된 것이 없었고, 에디터를 다시 켠 뒤 처음부터 다시 실행했다. 8장에 도중에 꺼졌을 때의 확인 · 재개 방법을 적음 |
 | 2026-12-17 | **CHN Set011 V001 실행** (엑셀 오더 — 세트 `11`, 트위스트 `상의, 하의, 신발`, RBF `상의`, 나머지 `없음`) — 트위스트 3 · RBF 1, 코멘트 Pants · Shoes `Twist`, Top `Twist` · `RBF`, 메시마다 컴파일 · 저장. 8장의 호출 순서 그대로였고 새로 막힌 것은 없다. 세션에 `unreal-mcp` 툴이 붙어 있지 않아 JSON-RPC 를 직접 보내 실행했다 (8장). 세 메시가 공유하는 스켈레톤의 이름은 `SKEL_MANU_CH_CHN_Set011_Top_v001` 이고 기본 프리뷰 메시가 Top 이다 |
 | 2026-12-17 | 사용자 지정 — 메시에 적용된 피직스 에셋의 이름이 `PHY_{SK_ 를 뺀 메시 이름}` 이 아니면 그 이름으로 바꾼다 (계기: `DHA/Set011/Rig/V001` 의 `SK_…_PhysicsAsset` 셋). 4.1.1 신설, 1 · 3 · 4.0 · 4.6 · 5 · 7 · 8장에 반영. 기존 에셋의 파일 이름을 대조해 패턴을 확인했다 (4.1.1 관찰). 에셋이 대상 폴더 밖에 있거나 여러 메시가 함께 쓰는 경우는 멈추고 알린다 (가정, Q17). 실행 수단은 미실행 (Q18) — 이 변경으로 실행한 것은 없고 `DHA/Set011` 의 에셋은 그대로다 |
+| 2026-12-17 | **DHA Set011 V001 실행** (엑셀 오더 — 세트 `11`, 트위스트 `상의, 하의, 신발`, RBF `상의`, 나머지 `없음`) — **피직스 에셋 이름 바꾸기 첫 실행**: `SK_…_{Top·Pants·Shoes}_v001_PhysicsAsset` → `PHY_…_{Top·Pants·Shoes}_v001` (메시 참조 갱신 확인, 리디렉터 없음 — Q18 해결, 8장 판정을 쓰기 확인으로). 이어서 트위스트 3 · RBF 1, 코멘트 Pants · Shoes `Twist`, Top `Twist` · `RBF`, 메시마다 컴파일 · 저장. 8장 호출 순서에 1a 를 더함. 세 메시가 스켈레톤 `SKEL_MANU_CH_DHA_Set011_Top_v001` 을 공유한다. Top 은 레이어가 있어 프리뷰 메시를 지정하지 못했고, 스켈레톤의 기본 프리뷰 메시는 MCP 로 읽지 못해 확인하지 못했다 |
