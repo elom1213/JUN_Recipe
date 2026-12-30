@@ -35,8 +35,9 @@ IMAGE_WIDTH = 540
 IMAGE_HEIGHT = 960
 MARGIN_RATIO = 0.05
 CAPTURE_FRAME = 0
-JOINT_SCALE_REFERENCE_HEIGHT = 170.0
+JOINT_SCALE_REFERENCE_HEIGHT = 510.0  # 조인트 표시 배율 = 키 ÷ 510 (처음의 키 ÷ 170 에서 3배 줄임, 2026-12-30)
 JOINT_COLOR = (1.0, 0.0, 0.0)
+VIEW_NAME = "Un-tone-mapped"
 # 하드웨어 렌더의 오브젝트 종류 필터에서 켜 둘 것. 조인트는 "UI" 도 켜야 그려진다 (2026-12-30 관찰)
 RENDER_FILTER_KEEP = ("Polygons", "Joints", "UI")
 
@@ -350,6 +351,20 @@ def capture_scene(job, result):
     cmds.setAttr("hardwareRenderingGlobals.xrayJointDisplay", 1)
     cmds.setAttr("hardwareRenderingGlobals.multiSampleEnable", 1)
     cmds.select(clear=True)
+
+    # 색 — 톤 매핑 없이(Un-tone-mapped) 저장한다. 씬의 기본 뷰는 ACES 톤 매핑이다
+    if cmds.colorManagementPrefs(query=True, cmEnabled=True):
+        view_names = cmds.colorManagementPrefs(query=True, viewNames=True) or []
+        if VIEW_NAME in view_names:
+            cmds.colorManagementPrefs(edit=True, viewName=VIEW_NAME)
+            cmds.colorManagementPrefs(edit=True, outputTransformEnabled=True, outputTarget="renderer")
+            cmds.colorManagementPrefs(edit=True, outputUseViewTransform=True, outputTarget="renderer")
+            counts["view_transform"] = cmds.colorManagementPrefs(query=True, viewTransformName=True)
+        else:
+            warnings.append("View '{}' not found in the scene's color config (available: {})".format(
+                VIEW_NAME, ", ".join(view_names)))
+    else:
+        warnings.append("Color management is disabled in the scene; '{}' was not applied".format(VIEW_NAME))
 
     render_prefix = os.path.join(job["work_folder"], "capture").replace("\\", "/")
     force_set_attribute(cmds, "defaultRenderGlobals", "animation", 0)
