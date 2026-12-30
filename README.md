@@ -23,7 +23,8 @@
 ├── recipes\             레시피 정본 — 레시피 1개 = 문서 1개
 │   ├── INDEX.md         ID ↔ 별칭 ↔ 문서 등록부
 │   ├── RIG_A000010__DnableRigSetup.md
-│   └── RIG_A000020__DnableRigAudit.md
+│   ├── RIG_A000020__DnableRigAudit.md
+│   └── RIG_A000030__RootBodyBoneCapture.md
 ├── templates\           오더 엑셀의 빈 양식 — 복사해서 호스트의 대상 폴더에 놓고 채운다
 │   └── RIG_A000010_Order.xlsx
 ├── scripts\             레시피가 실행 수단으로 쓰는 스크립트 — 이름은 레시피 ID 로 시작한다
