@@ -210,6 +210,9 @@ RBF 세팅 - 상의
   - 프리뷰 메시는 **만들 때만** 지정된다 — `create_anim_blueprint` 의 `preview_mesh` 인자 (8장). 만든 뒤에는 MCP 로 바꿀 수 없다
   - 레이어가 든 애님 블루프린트(`create_anim_blueprint_from_template`)에는 지정할 수단이 없다. 그 메시가 스켈레톤의 기본 프리뷰 메시가
     아니면 **쓰기 전에 알리고**, 만든 뒤 결과 보고에 "프리뷰 메시를 손으로 지정해야 하는 에셋" 으로 적는다
+    - **이 한계는 받아들여진 결과가 아니다** (지정, 2026-12-30 — DHA Set012 의 `ABP_…_Accessory_v001` 이 `SK_…_Top_v001` 로 보였고, 사용자가
+      `SK_…_Accessory_v001` 이어야 한다고 짚었다). 2026-12-18 부터 만드는 애님 블루프린트는 대개 `KWI` 레이어가 들어 이 경우에 해당한다.
+      해당하는 오더는 **만들기 전에** 사용자에게 짚고 어떻게 할지 정한다 (가정). 근본 해결은 템플릿 생성 툴이 프리뷰 메시를 받게 하는 것이다 (JUN_UE `A00550_recipe_toolset` — 미구현)
   - 지정 결과는 저장 뒤 에셋 레지스트리 태그 `PreviewSkeletalMesh` 로 확인한다 (`AssetTools.get_asset_tags`)
   - **이미 만든 애님 블루프린트의 프리뷰 메시를 바로잡을 때**는 지우고 다시 만든다 — 참조하는 에셋이 없는지(`get_referencers`) 먼저 확인하고,
     기존 노드의 `node` 속성과 연결을 읽어 둔 뒤 `delete` → `create_anim_blueprint(preview_mesh=…)` → 노드 · 연결을 그대로 다시 만든다 (2026-12-15 SIN Set011 Pants · Shoes)
