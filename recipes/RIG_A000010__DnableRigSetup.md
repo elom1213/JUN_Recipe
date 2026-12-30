@@ -4,7 +4,7 @@
 |------|-----|
 | ID | `RIG_A000010` |
 | 별칭 | 디네이블 리깅 셋업 · 리깅 셋업 디네이블 · 디네이블 리깅 세팅 |
-| 상태 | 실행함 — 2026-12-15 첫 실행 (SIN Set011 V001: 트위스트 · RBF, 같은 날 노드 코멘트 `Twist` · `RBF`), 같은 날 TBM Set011 V001 (같은 구성), 2026-12-16 LUN Set011 V001 (같은 구성), 2026-12-17 CHN Set011 V001 (같은 구성). 같은 날 DHA Set011 V001 (같은 구성 + 메시의 피직스 에셋 이름 바꾸기 4.1.1 첫 실행). 컨트롤릭 · 카와이 · 피직스 세팅은 아직 실행한 적 없다 (8장). 2026-12-18 에 애님 블루프린트를 만들지 않는 조건을 더했고(4.1), 그 규칙으로는 아직 실행한 적 없다 |
+| 상태 | 실행함 — 2026-12-15 첫 실행 (SIN Set011 V001: 트위스트 · RBF, 같은 날 노드 코멘트 `Twist` · `RBF`), 같은 날 TBM Set011 V001 (같은 구성), 2026-12-16 LUN Set011 V001 (같은 구성), 2026-12-17 CHN Set011 V001 (같은 구성). 같은 날 DHA Set011 V001 (같은 구성 + 메시의 피직스 에셋 이름 바꾸기 4.1.1 첫 실행). 2026-12-18 에 애님 블루프린트를 만들지 않는 조건을 더했고(4.1), 그 규칙으로 2026-12-30 CHN Set012 V001 (애님 블루프린트 0), 같은 날 DHA Set012 V001 (**카와이 · 피직스에셋 구성의 첫 실행** — Accessory). 컨트롤릭 세팅은 아직 실행한 적 없다 (8장) |
 | 호스트 | `C:\MANUSetup` (`/Game/` = `MANUProject/Content/`) |
 | 기준 결과물 | `/Game/MANU/Character/CHN/Set010/Rig/V001` (사용자가 손으로 만든 정답 예시) |
 | 확인 필요 항목 | `../docs/RIG_A000010_Review.md` — 본문의 **[Q번호]** 가 그 문서의 항목을 가리킨다 |
@@ -127,6 +127,9 @@ RBF 세팅 - 상의
   - 행이 없거나 비어 있거나 `없음` 이면 제외하는 메시가 없다. 그래도 카와이 · 피직스 에셋 어느 쪽의 대상도 아닌 메시는 만들지 않는다 (4.1)
   - 제외에 적힌 메시가 카와이 · 피직스 에셋의 대상이어도 **만들지 않는다** (조건 중 하나라도 해당하면 만들지 않는다 — 지정). 실행 계획 표에 그 사실을 적는다
   - 2026-12-18 전에 만든 오더 엑셀에는 이 행이 없다. 없는 것은 제외 없음이다
+  - **`{파츠} 빼고 제외`** = 그 파츠를 뺀 **나머지 메시 전부**를 제외한다 (지정, 2026-12-30 — 예: `Accessory 빼고 제외` 는 Pants · Shoes · Top 을 제외한다).
+    파츠는 여럿을 적을 수 있다 (`상의, 신발 빼고 제외`) (가정)
+- 대상 칸의 파츠 이름은 한국어 이름(2.1)뿐 아니라 **토큰을 그대로**(`Accessory` · `Top` 등) 적어도 같은 파츠다 (관찰: 2026-12-30 DHA Set012 오더가 `Accessory` 로 적혀 있었다)
 - `레시피` 값이 이 레시피의 ID 가 아니면 실행하지 않는다
 - `세트` 는 `Set010` · `010` · `10` 을 모두 `Set010` 으로 읽는다. `버전` 은 대소문자를 가리지 않고, 숫자만 적으면 세 자리 버전이다 — `1` = `v001` (지정)
 - 엑셀의 아바타 · 세트 · 버전이 **엑셀이 놓인 폴더 경로와 다르면** 멈추고 알린다 (가정)
@@ -302,7 +305,7 @@ RBF 다음에 **빈 Control Rig 노드**를 오더의 개수만큼 직렬로 잇
 3. 메시에 원래 붙어 있던 피직스 에셋(`PHY_..._{파츠}_{버전}`)과 메시의 피직스 에셋 설정은 이 세팅에서 건드리지 않는다 (가정).
    그 에셋의 이름은 4.1.1 에서 이미 바로잡혀 있다
 
-- 새 피직스 에셋을 바디 없이 비워 둘지, 자동 생성한 바디를 넣을지는 정해지지 않았다 **[Q11]**
+- 새 피직스 에셋에는 **툴이 자동으로 만든 바디 · 컨스트레인트를 그대로 둔다** (지정, 2026-12-30 — Q11 의 답). 비우지 않는다
 - RigidBody 는 컴포넌트 공간 노드다. **Local To Component ─▶ RigidBody ─▶ Component To Local** 로 감싼다 (관찰: 기준 결과물 Top)
 - RigidBody 의 Simulation Space 는 `ComponentSpace` 다 (관찰)
 
@@ -490,7 +493,19 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 
 - 2026-12-18 부터 만드는 애님 블루프린트에는 카와이나 피직스에셋 세팅이 반드시 들어간다 (4.1). 지금까지의 실행은 전부 트위스트 · RBF 만 든 구성이라,
   **새 규칙으로 애님 블루프린트를 만드는 첫 오더는 아래의 불러 보지 않은 단계를 처음 지나게 된다**
-- 아직 불러 보지 않은 것: 컨트롤릭 생성(`ControlRigTools`), 피직스 에셋 생성(`PhysicsAssetToolset`), `create_folder`, `KWI` 레이어(와 그 코멘트 `KWI`), RigidBody 노드
+- 아직 불러 보지 않은 것: 컨트롤릭 생성(`ControlRigTools`), `create_folder`
+- **카와이 · 피직스에셋 구성은 끝까지 실행했다** (2026-12-30, DHA Set012 Accessory — 쓰기 확인). 그때 쓴 그대로:
+  - 새 피직스 에셋: `PhysicsAssetToolset.CreateFromMesh(meshPath=메시 패키지 경로, bAssignToMesh=false)` → `{메시}_PhysicsAsset` 이 생긴다 →
+    `AssetTools.move` 로 `PHY_…_Tmp_…` 로 바꾼다 → 메시의 `get_physics_asset` 이 그대로인지 확인한다. 바디는 `GetBodyNames` 로 읽힌다.
+    **4.1.1 을 먼저 끝내야 한다** — 메시의 피직스 에셋이 기본 이름으로 남아 있으면 `CreateFromMesh` 가 만드는 이름과 겹친다
+  - 생성: `create_anim_blueprint_from_template(layers=["KWI"])`. 그래프는 `AnimGraph` · `KWI` · `EventGraph` 가 생긴다
+  - `KWI` 레이어 안: `AnimGraphNode_LinkedInputPose_0` 의 `Pose` ─▶ `AnimGraphNode_Root_0` 의 `Result`
+  - 메인 AnimGraph 의 핀 이름: 레이어 노드 입력 `InPose_KWI` · 출력 `Pose`, Local To Component 입력 `LocalPose` · 출력 `ComponentPose`,
+    RigidBody 입력 `ComponentPose` · 출력 `Pose`, Component To Local 입력 `ComponentPose` · 출력 `Pose`
+  - RigidBody: `set_properties` 에 `{"node": {"overridePhysicsAsset": {"refPath": 새 피직스 에셋의 전체 오브젝트 경로}}}`. `simulationSpace` 는 만들면 이미 `ComponentSpace` 다.
+    `set_properties` 는 넘긴 키만 바꾼다 (쓰기 전후의 `node` 를 비교해 확인 — Copy Pose 의 `bUseAttachedParent` 도 같다)
+  - 코멘트 `KWI` 는 `add_node_comment(레이어 노드, "KWI")`, 저장은 `save_assets([새 피직스 에셋, 애님 블루프린트])`
+  - `AssetTools.get_referencers` 의 인자 이름은 `asset_path` 다 (`exists` · `move` 는 `path`)
 - 스켈레톤의 기본 프리뷰 메시는 `ObjectTools.get_properties(…, ["previewSkeletalMesh"])` 로 읽히지 않는다 (2026-12-17). 레이어가 든 애님 블루프린트의 프리뷰 메시(4.1)는 에디터에서 눈으로 확인한다
 - 그 세팅이 든 첫 오더는 그 단계에서 결과를 다시 읽어 확인하며 진행하고, 막히면 멈추고 알린다. 끝나면 위 호출 순서에 더한다
 
@@ -518,3 +533,4 @@ MCP 서버에 닿지 않으면 실행하지 않고 그 사실을 알린다.
 | 2026-12-17 | **DHA Set011 V001 실행** (엑셀 오더 — 세트 `11`, 트위스트 `상의, 하의, 신발`, RBF `상의`, 나머지 `없음`) — **피직스 에셋 이름 바꾸기 첫 실행**: `SK_…_{Top·Pants·Shoes}_v001_PhysicsAsset` → `PHY_…_{Top·Pants·Shoes}_v001` (메시 참조 갱신 확인, 리디렉터 없음 — Q18 해결, 8장 판정을 쓰기 확인으로). 이어서 트위스트 3 · RBF 1, 코멘트 Pants · Shoes `Twist`, Top `Twist` · `RBF`, 메시마다 컴파일 · 저장. 8장 호출 순서에 1a 를 더함. 세 메시가 스켈레톤 `SKEL_MANU_CH_DHA_Set011_Top_v001` 을 공유한다. Top 은 레이어가 있어 프리뷰 메시를 지정하지 못했고, 스켈레톤의 기본 프리뷰 메시는 MCP 로 읽지 못해 확인하지 못했다 |
 | 2026-12-18 | 사용자 지정 — **애님 블루프린트를 만들지 않는 조건** 둘: ① 오더에 만들지 말라고 적은 메시(새 인자 `애님 블루프린트 제외`, 엑셀에 `제외` 표 추가) ② 카와이 · 피직스에셋 어느 쪽의 대상도 아닌 메시. 하나라도 해당하면 만들지 않고, 카와이 · 피직스에셋 중 하나라도 쓰면 만든다. 그 전에는 모든 메시에 만들었다. 1 · 2 · 2.2 · 2.3 · 4.0 · 4.1 · 4.1.1 · 5 · 6 · 7 · 8장에 반영, 오더 엑셀 템플릿 갱신. 만들지 않는 메시에 적힌 세팅은 적용하지 않고(Q19), 이미 있는 애님 블루프린트는 건드리지 않는다(Q20) — 둘 다 가정. 이 변경으로 실행한 것은 없고, 이미 만든 에셋과 호스트에 놓인 오더 엑셀은 그대로다 |
 | 2026-12-30 | **CHN Set012 V001 실행** (엑셀 오더 — 세트 `12`, 버전 `1`, 트위스트 `전부`, RBF `상의`, 컨트롤릭 · 카와이 · 피직스 에셋 `없음`, 애님 블루프린트 제외 `다 제외`) — **2026-12-18 의 만들지 않는 조건으로 한 첫 실행**: 네 메시(Accessory · Pants · Shoes · Top) 모두 카와이 · 피직스에셋 대상이 아니라 애님 블루프린트 `(0)`, 트위스트 · RBF 세팅은 적용하지 않았다 (4.1 조건 2, Q19 의 기본값). 4.1.1 만 실행 — `SK_…_{Accessory·Pants·Shoes}_v001_PhysicsAsset` → `PHY_…_{Accessory·Pants·Shoes}_v001` (메시 참조 갱신 확인, 옛 이름 없음, 저장). Top 은 이미 `PHY_…_Top_v001` 이라 그대로. 제외 칸의 `다 제외` 는 2.3 에 없는 글자다 — `전부` 로 읽든 `없음` 으로 읽든 결과가 같아(조건 2 로 전부 만들지 않는다) 멈추지 않았고, 뜻은 사용자에게 물었다 (답을 받으면 2.3 에 반영한다). 세션에 `unreal-mcp` 툴이 붙어 있지 않아 JSON-RPC 를 직접 보냈다 |
+| 2026-12-30 | **DHA Set012 V001 실행** (엑셀 오더 — 세트 `12`, 버전 `1`, 트위스트 · RBF · 컨트롤릭 `없음`, 카와이 `Accessory`, 피직스 에셋 `Accessory`, 애님 블루프린트 제외 `Accessory 빼고 제외`) — **카와이 · 피직스에셋 구성의 첫 실행**. 4.1.1: `SK_…_{Accessory·Pants·Shoes·Top}_v001_PhysicsAsset` → `PHY_…_{Accessory·Pants·Shoes·Top}_v001` (넷, 메시 참조 갱신 확인 · 옛 이름 없음 · 저장). 새 피직스 에셋 `PHY_MANU_CH_DHA_Set012_Accessory_Tmp_v001` (자동 생성 바디 3개 — `head` · `dyn_l_Hat_01_01_jnt` · `dyn_r_Hat_01_01_jnt`). 애님 블루프린트 `ABP_MANU_CH_DHA_Set012_Accessory_v001` — Copy Pose ─▶ KWI ─▶ Local To Component ─▶ RigidBody ─▶ Component To Local ─▶ Output, 코멘트 `KWI`, 컴파일 · 저장. Pants · Shoes · Top 은 만들지 않음 (제외에 적힘 + 카와이 · 피직스에셋 대상 아님). 사용자 답변 반영 — 새 피직스 에셋은 자동 생성 바디를 그대로 둔다 (Q11), `{파츠} 빼고 제외` 는 나머지 전부 제외 (2.3). 8장에 이 구성의 호출 순서 · 핀 이름을 더함. Accessory 의 애님 블루프린트는 레이어가 있어 프리뷰 메시를 지정하지 못했다 (태그 `PreviewSkeletalMesh` = `None`, 스켈레톤 `SKEL_MANU_CH_DHA_Set012_Top_v001` 의 기본 메시로 보인다). 세션에 `unreal-mcp` 툴이 붙어 있지 않아 JSON-RPC 를 직접 보냈다 |
