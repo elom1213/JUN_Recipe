@@ -24,11 +24,12 @@
 │   ├── INDEX.md         ID ↔ 별칭 ↔ 문서 등록부
 │   ├── RIG_A000010__DnableRigSetup.md
 │   ├── RIG_A000020__DnableRigAudit.md
-│   └── RIG_A000030__RootBodyBoneCapture.md
+│   └── RIG_A000030__DnableRigCapture.md
 ├── templates\           오더 엑셀의 빈 양식 — 복사해서 호스트의 대상 폴더에 놓고 채운다
 │   └── RIG_A000010_Order.xlsx
 ├── scripts\             레시피가 실행 수단으로 쓰는 스크립트 — 이름은 레시피 ID 로 시작한다
-│   └── RIG_A000020_audit.py
+│   ├── RIG_A000020_audit.py
+│   └── RIG_A000030_capture.py
 ├── memory\              이 작업 공간 전용 기억 (MEMORY.md = 색인)
 ├── docs\                개념 설명 · 검토 기록 등 레시피 이외의 문서
 └── local.md             (있다면) 그 PC 에서만 맞는 값 — git 제외. 예: "모든 아바타" 가 가리키는 목록
